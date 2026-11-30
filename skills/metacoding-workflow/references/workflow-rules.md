@@ -14,7 +14,7 @@
    - Use the `metacoding-shape` skill: ask the open decisions in numbered rounds, each with a recommended answer.
    - Then use the `metacoding-spec` skill: write the behavior as stories, name their test seams, describe the solution, and slice it into tickets.
    - When the solution adds a module or changes an interface, design that part with the `metacoding-design` skill before the scope summary is sent.
-   - Close with the scope summary: goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, and the tickets the solution is sliced into. A task without stories has success criteria and test intent where the stories are.
+   - Close with the scope summary: problem, goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, and the tickets the solution is sliced into. A task without stories has success criteria and test intent where the stories are.
    - Wait for the user to confirm the scope summary before changing any file.
    - Once the summary is confirmed, the `metacoding-spec` skill writes the settled terms to the glossary and the decisions marked `[record]` to the decision records, and a task spec when the task needs one.
    - For a task that needs none, record the confirmed scope where the repo already tracks work: an issue, a pull request, or an existing task file, in the shape of `assets/templates/task-entry.md`. Where it tracks work nowhere, the confirmed summary in the conversation is the record.
@@ -36,7 +36,7 @@
    - Update the feature spec of each feature area the ticket changed, as the `metacoding-spec` skill describes: write the ticket's scenarios into it, and correct its Solution section when the ticket changed how the area works. Do this before the ticket is marked done, so that the feature spec is part of the ticket's commit. Then check that every scenario the ticket delivered is in the feature spec with the text that was agreed.
    - Refresh docs, task/status notes, changelog entries, or operational notes only when they materially changed.
    - Update the one artifact that owns the concept instead of duplicating the same information, as `references/repository-organization.md` describes.
-   - Amend a decision record the build proved wrong, as the `metacoding-spec` skill describes.
+   - Correct a decision record the build proved wrong, as the `metacoding-spec` skill describes.
    - Handle task specs, feature specs, tickets, and test records as `references/repository-organization.md` describes.
    - Keep system docs evergreen and free of task status.
 7. Close the loop.

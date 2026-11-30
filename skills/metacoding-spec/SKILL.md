@@ -17,7 +17,7 @@ When a decision that would change what gets built or how it is tested is still o
 
 When the repo has a project map, `.metacoding/project.md`, read it before writing the scope summary. The `metacoding-onboard` skill writes it, and it names where this repo keeps its tracker, its specs, its glossary, and its decision records.
 
-Where the project map names a place, use that place wherever this skill reads or writes the glossary, a decision record, a task spec, a feature spec, or a ticket, and create it there when it does not exist yet. The specs line names one folder: feature specs go in it, and task specs go in its `tasks/` folder. The tracker line says where this repo tracks work. A line that says none is an answer too: the repo tracks work nowhere, and the checklist in the task spec is the tracker.
+Where the project map names a place, use that place wherever this skill reads or writes the glossary, a decision record, a task spec, a feature spec, or a ticket, and create it there when it does not exist yet. The specs line names one folder. Feature specs go in it. Task specs go beside the task specs it already holds, or in its `tasks/` folder when it holds none, as the task spec section describes. The tracker line says where this repo tracks work. A line that says none is an answer too: the repo tracks work nowhere, and the checklist in the task spec is the tracker.
 
 The default places and the rules for a repo's own place, below, apply only to a place the project map has no line for, and to a repo with no project map.
 
@@ -73,6 +73,10 @@ Then slice the solution into tickets. A ticket is one piece that can be built, v
 - Split a ticket that would deliver more than five scenarios, unless a piece could not be finished and checked by itself.
 - Say what blocks each ticket: the tickets that must be done before it can start, or none. Do not name a ticket only because it comes earlier.
 - Order the tickets so that each comes after the tickets that block it.
+- Give each ticket a number no other ticket in the repo has, written like `T-12`: the letter T, a hyphen, and a count. A new ticket's count is one above the highest among the `T-` numbers in the repo's task specs, whether those task specs are in progress or done. The first is `T-1`: tickets that older task specs number another way do not count.
+- Wherever one ticket names another, such as under "Blocked by", it uses that number.
+- Where the repo's tracker numbers its own items, such as issues, a ticket takes the tracker's number once it is created there, and gets no `T-` number. Until then, the scope summary names it by its title. Once the tickets exist, the task spec names each by the tracker's number.
+- A ticket has a number only where it is recorded, in a task spec or a tracker. A one-ticket task that gets neither has none.
 
 A wide refactor is the exception to vertical slices. It is one mechanical change, such as renaming a shared symbol, that breaks many callers at once. No part of it can be committed alone with the repo's tests and build still passing. Slice it in three stages:
 
@@ -91,6 +95,7 @@ The scope is agreed when both are true:
 
 ```text
 Scope summary
+Problem:
 Goal:
 In scope:
 Out of scope:
@@ -103,13 +108,19 @@ Assumptions:
 Tickets:
 ```
 
+Under "Problem", say what is wrong or missing today, for whom, and who asked, in a few sentences. When nobody asked, say how the gap came to light. Every task has one, a task without stories too. The decisions summary of `metacoding-shape` holds the problem and the outcome together under its goal: separate them here.
+
+Under "Goal", give the outcome the task achieves, in one line.
+
 Under "Stories", give the stories as the Stories section describes. A task without stories has "Success criteria:" and "Test intent:" where "Stories:" is.
 
 Under "Test seams", name the seam for each story, as the Test seams section describes.
 
-Under "Tickets", number the tickets in build order and give each a title, the IDs of the scenarios it delivers, and the tickets that block it, or "none". A ticket that delivers no scenario, as every ticket of a task without stories, gives its success criteria and its test intent where the scenario IDs are. For a one-ticket task, give the title alone: the fields above already describe it.
+Under "Tickets", list the tickets in build order and give each its number, a title, the IDs of the scenarios it delivers, and the numbers of the tickets that block it, or "none". The Solution and tickets section says how a ticket is numbered, and when the summary names one by its title instead. A ticket that delivers no scenario, as every ticket of a task without stories, gives its success criteria and its test intent where the scenario IDs are. For a one-ticket task, give the title alone: the fields above already describe it. Give its number too when the task gets a task spec.
 
 Under "Decisions made", put `[record]` in front of each decision that is hard to reverse, surprising without context, and a real trade-off between workable alternatives. Confirming the summary also approves writing those as decision records.
+
+Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date, or by its number where the records are numbered. Say that it supersedes the record when the earlier decision no longer holds, and that it amends the record when the earlier decision holds with a change.
 
 Under "Terms", list each term that was settled, with its meaning and the words to avoid. When the repo has no glossary yet, propose creating one there, by default at `/_meta/glossary.md`: confirming the summary approves it.
 
@@ -122,7 +133,7 @@ When the user told you to proceed without questions, send the scope summary with
 Once the scope summary is confirmed, write these records before any other file changes:
 
 - **Terms.** Add each term listed under Terms to the glossary, or correct its entry: the term, its meaning in this project, and the words to avoid for it. The default place is `/_meta/glossary.md`; use the repo's own glossary if it keeps one elsewhere.
-- **Decisions.** Write each decision marked `[record]` to the decision records: the date, the decision, the alternatives considered, and why this one won. The default place is `/_meta/architecture-decisions.md`; use the repo's own place if it keeps decision records elsewhere. If the build later proves a recorded decision wrong, amend the entry: keep its original text and add what changed and why.
+- **Decisions.** Write each decision marked `[record]` to the decision records: the date, the decision, the alternatives considered, and why this one won. A record that supersedes or amends an earlier one says so and names it. Add a dated line to the earlier record that names the new one and says whether the new one supersedes or amends it. The earlier record keeps its text. The default place is `/_meta/architecture-decisions.md`; use the repo's own place if it keeps decision records elsewhere. Where the repo keeps one file for each decision, write the record as a new file: take the next number and the naming from the files already there, and start at `0001-<slug>.md` where the folder is still empty. Say that it supersedes or amends another record, and mark that record, the way those files already do. Where they have a way of their own, such as a status line, use it in place of the dated line. A correction the build forces on a record is smaller and gets no record of its own: add a dated line to the entry that says what changed and why, and keep its text. When the build shows that a recorded decision no longer holds at all, that is a new decision: put it to the user, and write it as a record that supersedes the old one.
 - **The task spec.** Write it when the task needs one, as the next section describes.
 
 No feature spec is written now. Feature specs are written ticket by ticket, as the Feature specs section describes.
@@ -136,12 +147,18 @@ Write a task spec when either is true:
 
 A one-ticket task with no marked decision needs no task spec. Record its confirmed summary where the repo already tracks work, such as an issue or a pull request. When the repo tracks work nowhere, the summary in the conversation is the record.
 
-Put the task spec where the repo already keeps task specs or documents of that kind. When it has no such place, use `/_meta/specs/tasks/<date>-<slug>.md`, with the date as `YYYY-MM-DD`. The task spec is the confirmed scope summary as one file, with a status and one section per field. Under `## Stories`, lay the stories out as a feature spec does: a heading for each role, a heading for each story, the story's sentence, and its scenarios in a `gherkin` block.
+Put the task spec beside the task specs the repo already keeps, and name it as they are named: look at them before you write, and follow their numbering, their layout, such as a folder for each, and their file name. When they are named in more than one way, follow the most recent.
+
+A document already there counts as a task spec when it records one piece of work: it is numbered or dated, or carries a status such as done. A document that says how a part of the product works today is a feature spec. When you cannot tell which the documents are, ask the user.
+
+The specs folder is the one the project map names. With no line for it, it is the folder where the repo already keeps such documents, and `/_meta/specs/` when it keeps none. Where the specs folder holds no task spec yet, use its `tasks/` folder and the name `<date>-<slug>.md`, with the date as `YYYY-MM-DD`. In a repo with no specs folder, that is `/_meta/specs/tasks/<date>-<slug>.md`. The task spec is the confirmed scope summary as one file, with a status and one section per field. Under `## Stories`, lay the stories out as a feature spec does: a heading for each role, a heading for each story, the story's sentence, and its scenarios in a `gherkin` block.
 
 ```text
 # Task spec: <title>
 
 - Status: in progress
+
+## Problem
 
 ## Goal
 
@@ -163,12 +180,12 @@ Put the task spec where the repo already keeps task specs or documents of that k
 
 ## Tickets
 
-- [ ] 1. <title>
+- [ ] T-<n>. <title>
   - Delivers:
   - Blocked by:
 ```
 
-A one-ticket task spec lists its ticket by title alone.
+A one-ticket task spec lists its ticket by number and title alone.
 
 The task spec of a task without stories has `## Success criteria` and `## Test intent` where `## Stories` is, and each of its tickets gives its success criteria and test intent where "Delivers" is.
 

@@ -6,9 +6,11 @@
 
 ## Solution
 
-The skill starts from decisions that are already settled. It writes behavior a role can observe as stories grouped by role, each with Given/When/Then scenarios that carry an ID; a task without such behavior gets success criteria and test intent instead. It names a test seam for each story: the public interface its scenarios are tested through, preferring an interface that already exists and the highest one that works. It then describes the solution and slices it into tickets. Each ticket is a vertical slice that names the scenarios it delivers and the tickets that block it; a ticket that delivers no scenario has success criteria and test intent of its own. A ticket with more than five scenarios is split. A wide refactor is the exception to vertical slices: it is sliced as add the new form beside the old, move the callers in batches, remove the old form. It sends a scope summary and waits for the user to confirm it. A decision that is still open goes back to the shape skill.
+The skill starts from decisions that are already settled. It writes behavior a role can observe as stories grouped by role, each with Given/When/Then scenarios that carry an ID; a task without such behavior gets success criteria and test intent instead. It names a test seam for each story: the public interface its scenarios are tested through, preferring an interface that already exists and the highest one that works. It then describes the solution and slices it into tickets. Each ticket is a vertical slice that names the scenarios it delivers and the tickets that block it; a ticket that delivers no scenario has success criteria and test intent of its own. A ticket with more than five scenarios is split. Each ticket has a number no other ticket in the repo has, written like `T-12`: its count is one above the highest among the `T-` numbers in the repo's task specs, starting at `T-1`, and tickets name each other by those numbers. Where the repo's tracker numbers its own items, a ticket takes the tracker's number once it is created there and has only a title until then. A one-ticket task that is recorded in neither a task spec nor a tracker has no ticket number. A wide refactor is the exception to vertical slices: it is sliced as add the new form beside the old, move the callers in batches, remove the old form. It sends a scope summary and waits for the user to confirm it. The summary opens with the problem: what is wrong or missing today, for whom, and who asked or how the gap came to light. Every task has one. The goal after it is the outcome the task achieves, in one line. A decision that is still open goes back to the shape skill.
 
-On confirmation it writes the settled terms to the glossary, the decisions the summary marked to the decision records, and a task spec when the task has more than one ticket or a marked decision. A task spec is the record of one task, kept under `/_meta/specs/tasks/` and frozen once the task is done.
+A settled decision that contradicts an existing decision record is always marked, and names the record it supersedes, when the earlier decision no longer holds, or amends, when it holds with a change.
+
+On confirmation it writes the settled terms to the glossary, the decisions the summary marked to the decision records, and a task spec when the task has more than one ticket or a marked decision. A record that supersedes or amends an earlier one names it, and the earlier record keeps its text and gains a dated line that names the new one. A correction the build forces on a record is a dated line on its entry, with no record of its own; a recorded decision that no longer holds at all is put to the user and superseded by a new record. A task spec is the record of one task, frozen once the task is done. It goes beside the task specs the repo already keeps and is named as they are: their numbering, their layout, and their file name, following the most recent where they differ. A document counts as a task spec when it records one piece of work, by a number, a date, or a status; when the agent cannot tell, it asks. Where the specs folder holds none yet, it goes to that folder's `tasks/` folder under a dated name, by default `/_meta/specs/tasks/`. Decision records kept one file each are handled the same way: a new record is a new file with the next number and the naming of the others, starting at `0001-<slug>.md` in an empty folder, and it says that it supersedes or amends another the way those files do, which takes the place of the dated line.
 
 A feature spec is the living document of one feature area, kept at `/_meta/specs/<area>.md`, with an ID prefix, a Solution section, and the stories by role. It is not written on confirmation: a ticket's scenarios go into it when the ticket is done. A changed scenario replaces the old text under its ID, and a removed one is deleted together with its test. The first ticket that delivers a scenario in an area starts that area's feature spec, with no stories for older behavior. A new scenario's ID uses the prefix its feature spec states and the number one above the highest any spec holds for that prefix. A repo that keeps either kind of document elsewhere keeps its own place.
 
@@ -59,8 +61,9 @@ As a developer, I want what a feature does today in one place, so that I do not 
 ```gherkin
 Scenario: SPEC-5 writes the task spec under tasks/
   Given a confirmed summary with more than one ticket or a marked decision
+  And a specs folder that holds no task spec yet
   When the records are written
-  Then the task spec is at /_meta/specs/tasks/<date>-<slug>.md, or the repo's own place
+  Then the task spec is at <specs folder>/tasks/<date>-<slug>.md
 
 Scenario: SPEC-6 gives a feature spec one place and one format
   Given a feature area
@@ -110,4 +113,62 @@ Scenario: SPEC-13 splits a ticket with more than five scenarios
 Scenario: SPEC-14 slices a wide refactor in three stages
   Given one mechanical change that breaks many callers at once
   Then the tickets add the new form beside the old, move callers in batches, and remove the old form last
+```
+
+#### Refer to a ticket by a number of its own
+
+As a developer, I want every ticket to have a number no other ticket has, so that I can name one in a message or a commit without naming its task.
+
+```gherkin
+Scenario: SPEC-20 gives each ticket a unique number
+  Given a task whose solution is sliced into tickets
+  When the agent writes the scope summary
+  Then each ticket has a number no other ticket in the repo has
+  And "Blocked by" names tickets by those numbers
+```
+
+#### Know why a task exists
+
+As a developer, I want the agreed scope to say what is wrong today and for whom, so that a later reader knows why the task was done.
+
+```gherkin
+Scenario: SPEC-15 states the problem before the goal
+  Given a task whose decisions are settled
+  When the agent writes the scope summary
+  Then it has a Problem field before Goal that says what is wrong or missing today, for whom, and who asked
+  And the task spec has a Problem section in the same place
+```
+
+#### See which earlier decision a task reverses
+
+As a developer, I want a decision that supersedes or amends an earlier record to say so, so that nobody follows a decision that no longer holds.
+
+```gherkin
+Scenario: SPEC-16 names the record a decision supersedes or amends
+  Given a settled decision that contradicts an existing decision record
+  When the agent writes the scope summary
+  Then the decision is marked [record] and names the record it supersedes or amends
+
+Scenario: SPEC-17 marks the old record when the new one is written
+  Given a confirmed summary with such a decision
+  When the records are written
+  Then the new record names the old one
+  And the old record keeps its text and gains a dated line naming the new one
+```
+
+#### Keep my repo's own scheme for its records
+
+As a developer, I want new task specs and decision records to follow the ones my repo already has, so that the skills start no second scheme.
+
+```gherkin
+Scenario: SPEC-18 names a task spec after the ones already there
+  Given a specs folder that already holds task specs
+  When a task spec is written
+  Then it goes beside them and follows their numbering, layout and file name
+
+Scenario: SPEC-19 names a decision record after the files already there
+  Given decision records kept one file per decision
+  When a marked decision is written
+  Then it is a new file with the next number and the naming of those files
+  And it says "supersedes" and "amends" the way those files do
 ```

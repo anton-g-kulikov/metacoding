@@ -92,7 +92,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(prescribed).not.toContain('project-task-list.md');
     expect(prescribed).not.toContain('test-documentation.md');
     expect(records).toContain('`metacoding-spec` skill decides which tasks need a task spec');
-    expect(records).toContain('where the repo already keeps task specs');
+    expect(records).toContain('beside the task specs the repo already keeps');
     expect(records).toContain('`/_meta/specs/tasks/<date>-<slug>.md`');
     expect(records).toContain("go to the repo's tracker when it keeps one current");
     expect(records).toContain('checklist in the task spec');
@@ -183,6 +183,7 @@ describe('installed skill content: durable artifacts', () => {
     const template = read('metacoding-workflow/assets/templates/task-entry.md');
     const spec = read('metacoding-spec/SKILL.md');
     const summaryFields = [
+      'Problem:',
       'Goal:',
       'In scope:',
       'Out of scope:',
@@ -272,7 +273,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(records).toContain("use the repo's own place if it keeps decision records elsewhere");
     expect(records).toContain('the date, the decision, the alternatives considered, and why this one won');
     expect(records).toContain(
-      'amend the entry: keep its original text and add what changed and why'
+      'add a dated line to the entry that says what changed and why, and keep its text'
     );
     expect(records).toContain('**The task spec.** Write it when the task needs one');
     expect(spec).not.toContain('once the work is done');
@@ -303,7 +304,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(layout).toContain('## Glossary');
     expect(layout).toContain('## Coding Standards');
     expect(decisions).toContain('writes the entry once the user confirms the summary');
-    expect(decisions).toContain('holds the entry format and how to amend an entry');
+    expect(decisions).toContain('holds the entry format, how to correct an entry the build proved wrong');
     expect(decisions).not.toContain('once the work is done');
     expect(glossary).toContain('once the scope summary that lists it is confirmed');
     expect(glossary).not.toContain('at the moment its meaning is settled');
@@ -350,7 +351,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(grounding).toContain('glossary');
     expect(grounding).toContain('decision records');
     expect(artifacts).toContain(
-      'Amend a decision record the build proved wrong, as the `metacoding-spec` skill describes'
+      'Correct a decision record the build proved wrong, as the `metacoding-spec` skill describes'
     );
     expect(artifacts).not.toContain('Write each decision marked');
     expect(skill).not.toContain('write the decision records the scope summary marked');
@@ -436,7 +437,7 @@ describe('installed skill content: solution and tickets', () => {
     );
 
     expect(spec).toContain('## The scope summary');
-    expect(summarySection).toContain('number the tickets in build order');
+    expect(summarySection).toContain('list the tickets in build order');
     expect(summarySection).toContain('a title, the IDs of the scenarios it delivers');
     expect(summarySection).toContain(
       'A ticket that delivers no scenario, as every ticket of a task without stories, gives its success criteria and its test intent where the scenario IDs are.'
@@ -485,7 +486,7 @@ describe('installed skill content: the task spec', () => {
     const section = sectionOf(spec, '## The task spec', '## Feature specs');
 
     expect(spec).toContain('## The task spec');
-    expect(section).toContain('where the repo already keeps task specs');
+    expect(section).toContain('beside the task specs the repo already keeps');
     expect(section).toContain('`/_meta/specs/tasks/<date>-<slug>.md`');
     expect(section).toContain('`YYYY-MM-DD`');
   });
@@ -501,6 +502,7 @@ describe('installed skill content: the task spec', () => {
     expect(formatStart).toBeGreaterThan(-1);
     expect(format).toContain('- Status: in progress');
     for (const heading of [
+      '## Problem',
       '## Goal',
       '## In scope',
       '## Out of scope',
@@ -514,8 +516,8 @@ describe('installed skill content: the task spec', () => {
     ]) {
       expect(format).toContain(`\n${heading}\n`);
     }
-    expect(format).toContain('- [ ] 1. <title>\n  - Delivers:');
-    expect(section).toContain('A one-ticket task spec lists its ticket by title alone.');
+    expect(format).toContain('- [ ] T-<n>. <title>\n  - Delivers:');
+    expect(section).toContain('A one-ticket task spec lists its ticket by number and title alone.');
   });
 
   test("tickets go to the repo's tracker when it keeps one current, otherwise the task spec is the tracker", async () => {
@@ -1692,7 +1694,7 @@ describe('installed skill content: using the project map', () => {
       'Where the project map names a place, use that place wherever this skill reads or writes the glossary, a decision record, a task spec, a feature spec, or a ticket, and create it there when it does not exist yet.'
     );
     expect(section).toContain(
-      'The specs line names one folder: feature specs go in it, and task specs go in its `tasks/` folder.'
+      'The specs line names one folder. Feature specs go in it. Task specs go beside the task specs it already holds, or in its `tasks/` folder when it holds none, as the task spec section describes.'
     );
   });
 
@@ -2590,9 +2592,9 @@ describe('installed skill content: stories in the scope summary', () => {
       'Give each ticket the scenarios it delivers.'
     );
     expect(summarySectionOf(spec)).toContain(
-      'give each a title, the IDs of the scenarios it delivers'
+      'a title, the IDs of the scenarios it delivers'
     );
-    expect(specFormatOf(spec)).toContain('- [ ] 1. <title>\n  - Delivers:');
+    expect(specFormatOf(spec)).toContain('- [ ] T-<n>. <title>\n  - Delivers:');
   });
 
   test('SPEC-2: the workflow rules and the task entry template name the stories', async () => {
@@ -2602,7 +2604,7 @@ describe('installed skill content: stories in the scope summary', () => {
     const shaping = sectionOf(rules, '2. Shape the task', '3. Build test-first.');
 
     expect(shaping).toContain(
-      'Close with the scope summary: goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, and the tickets the solution is sliced into.'
+      'Close with the scope summary: problem, goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, and the tickets the solution is sliced into.'
     );
     expect(shaping).toContain('write the behavior as stories');
     expect(template).toContain('- Stories:');
@@ -2682,7 +2684,7 @@ describe('installed skill content: task specs and feature specs', () => {
     const section = taskSpecOf(read('metacoding-spec/SKILL.md'));
 
     expect(section).toContain(
-      'Put the task spec where the repo already keeps task specs or documents of that kind. When it has no such place, use `/_meta/specs/tasks/<date>-<slug>.md`, with the date as `YYYY-MM-DD`.'
+      'Where the specs folder holds no task spec yet, use its `tasks/` folder and the name `<date>-<slug>.md`, with the date as `YYYY-MM-DD`. In a repo with no specs folder, that is `/_meta/specs/tasks/<date>-<slug>.md`.'
     );
     expect(section).toContain('```text\n# Task spec: <title>');
     expect(section).toContain(
@@ -2866,7 +2868,7 @@ describe('installed skill content: the workflow keeps both specs current', () =>
       'A feature spec goes where the repo already keeps documents of that kind. When it has no such place, it goes to `/_meta/specs/<area>.md`.'
     );
     expect(records).toContain(
-      'A task spec goes where the repo already keeps task specs. When it has no such place, it goes to `/_meta/specs/tasks/<date>-<slug>.md`.'
+      "A task spec goes beside the task specs the repo already keeps, named as they are. Where it keeps none, it goes to the `tasks/` folder of the repo's specs folder, by default `/_meta/specs/tasks/<date>-<slug>.md`. The `metacoding-spec` skill holds the rule."
     );
     expect(records).toContain(
       'holds the rules and the file formats of task specs and feature specs. This reference covers only where things go:'
@@ -3152,6 +3154,353 @@ describe('installed skill content: test seams, and no paths in specs', () => {
   });
 });
 
+describe('installed skill content: a problem statement', () => {
+  test('SPEC-15: the scope summary has a Problem field before Goal', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+    const summary = sectionOf(spec, '## The scope summary', '## Records written on confirmation');
+
+    expect(codeBlock(summary, '```text\nScope summary')).toContain(
+      'Scope summary\nProblem:\nGoal:\n'
+    );
+    expect(summary).toContain(
+      'Under "Problem", say what is wrong or missing today, for whom, and who asked, in a few sentences. When nobody asked, say how the gap came to light.'
+    );
+  });
+
+  test('SPEC-15: the goal after the problem is the outcome, taken apart from it', async () => {
+    const { read } = await installFor('codex');
+    const summary = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## The scope summary',
+      '## Records written on confirmation'
+    );
+
+    expect(summary).toContain('Under "Goal", give the outcome the task achieves, in one line.');
+    expect(summary).toContain(
+      'The decisions summary of `metacoding-shape` holds the problem and the outcome together under its goal: separate them here.'
+    );
+  });
+
+  test('SPEC-15: every task has a problem statement, with or without stories', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+
+    expect(
+      sectionOf(spec, '## The scope summary', '## Records written on confirmation')
+    ).toContain('Every task has one, a task without stories too.');
+  });
+
+  test('SPEC-15: the task spec has a Problem section in the same place', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+
+    expect(
+      codeBlock(sectionOf(spec, '## The task spec', '## Feature specs'), '```text\n# Task spec:')
+    ).toContain('- Status: in progress\n\n## Problem\n\n## Goal\n');
+  });
+
+  test('SPEC-15: the workflow rules and the task entry template carry the field', async () => {
+    const { read } = await installFor('codex');
+    const rules = read('metacoding-workflow/references/workflow-rules.md');
+    const template = read('metacoding-workflow/assets/templates/task-entry.md');
+
+    expect(sectionOf(rules, '2. Shape the task', '3. Build test-first.')).toContain(
+      'Close with the scope summary: problem, goal, in and out of scope,'
+    );
+    expect(template).toContain('- Problem:\n- Goal:\n');
+  });
+});
+
+describe('installed skill content: superseding and amending decision records', () => {
+  test('SPEC-16: a decision that contradicts a record is marked and names the record', async () => {
+    const { read } = await installFor('codex');
+    const summary = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## The scope summary',
+      '## Records written on confirmation'
+    );
+
+    expect(summary).toContain(
+      'Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date, or by its number where the records are numbered.'
+    );
+  });
+
+  test('SPEC-16: the mark says whether the decision supersedes or amends the record', async () => {
+    const { read } = await installFor('codex');
+    const summary = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## The scope summary',
+      '## Records written on confirmation'
+    );
+
+    expect(summary).toContain(
+      'Say that it supersedes the record when the earlier decision no longer holds, and that it amends the record when the earlier decision holds with a change.'
+    );
+  });
+
+  test('SPEC-17: the new record names the old one', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'A record that supersedes or amends an earlier one says so and names it.'
+    );
+  });
+
+  test('SPEC-17: the old record keeps its text and gains a dated line', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'Add a dated line to the earlier record that names the new one and says whether the new one supersedes or amends it. The earlier record keeps its text.'
+    );
+  });
+
+  test('SPEC-16: the layout reference lets such a decision past its three-part bar', async () => {
+    const { read } = await installFor('codex');
+    const layout = read('metacoding-workflow/references/repository-organization.md');
+
+    expect(sectionOf(layout, '## Decision Records', '## Glossary')).toContain(
+      'Record a decision only when all three are true, or when it supersedes or amends a record that is already here:'
+    );
+  });
+
+  test('SPEC-17: a correction the build forces is a dated line, and a reversal is a new record', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'A correction the build forces on a record is smaller and gets no record of its own: add a dated line to the entry that says what changed and why, and keep its text.'
+    );
+    expect(records).toContain(
+      'When the build shows that a recorded decision no longer holds at all, that is a new decision: put it to the user, and write it as a record that supersedes the old one.'
+    );
+  });
+
+  test('SPEC-17: the layout reference leaves the rule to the spec skill', async () => {
+    const { read } = await installFor('codex');
+    const layout = read('metacoding-workflow/references/repository-organization.md');
+
+    expect(sectionOf(layout, '## Decision Records', '## Glossary')).toContain(
+      'The skill holds the entry format, how to correct an entry the build proved wrong, and how one record supersedes or amends another.'
+    );
+  });
+});
+
+describe("installed skill content: a repo's own scheme for its records", () => {
+  test('SPEC-18: a task spec goes beside the ones already there and is named as they are', async () => {
+    const { read } = await installFor('codex');
+    const section = sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs');
+
+    expect(section).toContain(
+      'Put the task spec beside the task specs the repo already keeps, and name it as they are named: look at them before you write, and follow their numbering, their layout, such as a folder for each, and their file name.'
+    );
+  });
+
+  test('SPEC-18: where the existing task specs are named in two ways, the most recent wins', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs')
+    ).toContain('When they are named in more than one way, follow the most recent.');
+  });
+
+  test('SPEC-18: the skill says what counts as a task spec, and asks when it cannot tell', async () => {
+    const { read } = await installFor('codex');
+    const section = sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs');
+
+    expect(section).toContain(
+      'A document already there counts as a task spec when it records one piece of work: it is numbered or dated, or carries a status such as done. A document that says how a part of the product works today is a feature spec.'
+    );
+    expect(section).toContain('When you cannot tell which the documents are, ask the user.');
+  });
+
+  test('SPEC-5: the specs folder is the one the project map names, or the one the repo already uses', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs')
+    ).toContain(
+      'The specs folder is the one the project map names. With no line for it, it is the folder where the repo already keeps such documents, and `/_meta/specs/` when it keeps none.'
+    );
+  });
+
+  test('SPEC-18: the layout and platform references leave the rule to the spec skill', async () => {
+    const { read } = await installFor('codex');
+    const layout = read('metacoding-workflow/references/repository-organization.md');
+    const adaptation = read('metacoding-workflow/references/platform-adaptation.md');
+
+    expect(sectionOf(layout, '## Project Map', '## Specs, Tickets, and Test Records')).toContain(
+      '- The specs line names one folder: feature specs go in it, and the `metacoding-spec` skill says where in it a task spec goes.'
+    );
+    expect(sectionOf(adaptation, '## Missing Task Tracking', '## Missing Feature Specs')).toContain(
+      'which goes where the `metacoding-spec` skill says: beside the task specs the repo already keeps, and by default to `/_meta/specs/tasks/<date>-<slug>.md`'
+    );
+  });
+
+  test('SPEC-19: a decision record kept as its own file takes the next number and the naming of the others', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'Where the repo keeps one file for each decision, write the record as a new file: take the next number and the naming from the files already there, and start at `0001-<slug>.md` where the folder is still empty.'
+    );
+  });
+
+  test('SPEC-19: such a record says "supersedes" and "amends" the way the other files do', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'Say that it supersedes or amends another record, and mark that record, the way those files already do. Where they have a way of their own, such as a status line, use it in place of the dated line.'
+    );
+  });
+});
+
+describe('installed skill content: a review report that can be acted on', () => {
+  test('REVIEW-3: each axis opens with what was checked and found sound', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Report', '## After the report')
+    ).toContain(
+      '- Open each axis with one or two lines on what was checked and found sound, so that the reader knows what the review covered.'
+    );
+  });
+
+  test("REVIEW-4: the agent checks a subagent's finding before it fixes or reports it", async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Who reviews', '## The two axes')
+    ).toContain(
+      'What a subagent reports is a claim. Check each finding against the code before you fix it or report it.'
+    );
+  });
+
+  test('REVIEW-4: a finding that does not hold is dropped, and the report says so', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Who reviews', '## The two axes')
+    ).toContain(
+      'Drop a finding that does not hold, and say in the report which one you dropped and why.'
+    );
+  });
+
+  test('REVIEW-3: each subagent says what it checked, and the agent writes the report', async () => {
+    const { read } = await installFor('codex');
+    const review = read('metacoding-review/SKILL.md');
+
+    expect(sectionOf(review, '## Who reviews', '## The two axes')).toContain(
+      'Ask each subagent to say, with its findings, what it checked and found sound.'
+    );
+    expect(sectionOf(review, '## Report', '## After the report')).toContain(
+      'Write the report yourself, once the findings are checked.'
+    );
+  });
+
+  test('REVIEW-4: a dropped finding is named after the lists and not counted', async () => {
+    const { read } = await installFor('codex');
+    const review = read('metacoding-review/SKILL.md');
+
+    expect(sectionOf(review, '## Report', '## After the report')).toContain(
+      '- After the lists, name each finding you dropped because it did not hold, with the reason. A dropped finding is not counted.'
+    );
+    expect(sectionOf(review, '## After the report')).toContain(
+      'A dropped finding needs none of the three.'
+    );
+  });
+
+  test('REVIEW-5: after the last ticket, the whole change is a third list with its own count', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## After the last ticket', '## Report')
+    ).toContain(
+      'Report it as a third list, `Whole change`, after the two axes, with its own opening lines and its own count.'
+    );
+  });
+
+  test('REVIEW-5: the findings of each axis are listed worst first', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Report', '## After the report')
+    ).toContain(
+      '- List the findings of each axis worst first. On the scope axis that is Wrong and Missing, then Unproven, then Extra. On the standards axis it is a break with a documented rule, then a departure from neighboring code, then leftovers, then smells.'
+    );
+  });
+
+  test('REVIEW-5: the report ends with a count per axis and the worst finding in each', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Report', '## After the report')
+    ).toContain('- End the report with a count for each axis and the worst finding in each.');
+  });
+
+  test('REVIEW-6: the scope reviewer traces each scenario and the cases nobody wrote down', async () => {
+    const { read } = await installFor('codex');
+    const scope = sectionOf(read('metacoding-review/SKILL.md'), '**Scope.**', '**Standards.**');
+
+    expect(scope).toContain(
+      'Do not stop at comparing the diff with the scope as it is written. Trace each scenario through the changed code, and then the cases nobody wrote down: an error, an empty input, a value at its limit.'
+    );
+  });
+
+  test('REVIEW-6: a case fails against the agreed scope, and a gap in the scope goes to the user', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '**Scope.**', '**Standards.**')
+    ).toContain(
+      'A case fails when the change does not do what the scope agreed. Where the scope says nothing about the case, it is a gap in the scope: put it to the user as a follow-up.'
+    );
+  });
+
+  test('REVIEW-6: the scope reviewer is given the files the diff touches, and traces the whole change too', async () => {
+    const { read } = await installFor('codex');
+    const review = read('metacoding-review/SKILL.md');
+
+    expect(sectionOf(review, '## Who reviews', '## The two axes')).toContain(
+      'So are the files the diff touches, because it traces cases through them.'
+    );
+    expect(sectionOf(review, '## After the last ticket', '## Report')).toContain(
+      'Trace cases in this pass too, across the tickets.'
+    );
+  });
+
+  test('REVIEW-6: a traced case that fails is a Wrong finding', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '**Scope.**', '**Standards.**')
+    ).toContain('Report a case that fails as Wrong.');
+  });
+});
+
 describe('installed skill content: ticket rules', () => {
   const ticketsOf = (spec: string) =>
     sectionOf(spec, '## Solution and tickets', '## The scope summary');
@@ -3169,11 +3518,11 @@ describe('installed skill content: ticket rules', () => {
     expect(
       sectionOf(spec, '## The scope summary', '## Records written on confirmation')
     ).toContain(
-      'give each a title, the IDs of the scenarios it delivers, and the tickets that block it, or "none"'
+      'the IDs of the scenarios it delivers, and the numbers of the tickets that block it, or "none"'
     );
     expect(
       codeBlock(sectionOf(spec, '## The task spec', '## Feature specs'), '```text\n# Task spec:')
-    ).toContain('- [ ] 1. <title>\n  - Delivers:\n  - Blocked by:');
+    ).toContain('  - Delivers:\n  - Blocked by:');
   });
 
   test('SPEC-12: the tickets are listed so that each comes after the tickets that block it', async () => {
@@ -3181,6 +3530,75 @@ describe('installed skill content: ticket rules', () => {
 
     expect(ticketsOf(read('metacoding-spec/SKILL.md'))).toContain(
       '- Order the tickets so that each comes after the tickets that block it.'
+    );
+  });
+
+  test('SPEC-20: each ticket has a number no other ticket in the repo has', async () => {
+    const { read } = await installFor('codex');
+    const tickets = ticketsOf(read('metacoding-spec/SKILL.md'));
+
+    expect(tickets).toContain(
+      '- Give each ticket a number no other ticket in the repo has, written like `T-12`: the letter T, a hyphen, and a count.'
+    );
+    expect(tickets).toContain(
+      "A new ticket's count is one above the highest among the `T-` numbers in the repo's task specs, whether those task specs are in progress or done."
+    );
+  });
+
+  test('SPEC-20: the series starts at T-1 whatever older task specs did', async () => {
+    const { read } = await installFor('codex');
+
+    expect(ticketsOf(read('metacoding-spec/SKILL.md'))).toContain(
+      'The first is `T-1`: tickets that older task specs number another way do not count.'
+    );
+  });
+
+  test('SPEC-20: one ticket names another by its number', async () => {
+    const { read } = await installFor('codex');
+
+    expect(ticketsOf(read('metacoding-spec/SKILL.md'))).toContain(
+      '- Wherever one ticket names another, such as under "Blocked by", it uses that number.'
+    );
+  });
+
+  test('SPEC-20: the scope summary and the task spec show each ticket with its number', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+    const summary = sectionOf(spec, '## The scope summary', '## Records written on confirmation');
+
+    expect(summary).toContain('list the tickets in build order and give each its number, a title');
+    expect(summary).toContain(
+      'The Solution and tickets section says how a ticket is numbered, and when the summary names one by its title instead.'
+    );
+    expect(
+      codeBlock(sectionOf(spec, '## The task spec', '## Feature specs'), '```text\n# Task spec:')
+    ).toContain('- [ ] T-<n>. <title>\n');
+  });
+
+  test("SPEC-20: a ticket in a tracker that numbers its own items takes the tracker's number", async () => {
+    const { read } = await installFor('codex');
+    const tickets = ticketsOf(read('metacoding-spec/SKILL.md'));
+
+    expect(tickets).toContain(
+      "- Where the repo's tracker numbers its own items, such as issues, a ticket takes the tracker's number once it is created there, and gets no `T-` number. Until then, the scope summary names it by its title."
+    );
+    expect(tickets).toContain(
+      "Once the tickets exist, the task spec names each by the tracker's number."
+    );
+  });
+
+  test('SPEC-20: a ticket has a number only where it is recorded', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+
+    expect(ticketsOf(spec)).toContain(
+      '- A ticket has a number only where it is recorded, in a task spec or a tracker. A one-ticket task that gets neither has none.'
+    );
+    expect(
+      sectionOf(spec, '## The scope summary', '## Records written on confirmation')
+    ).toContain('Give its number too when the task gets a task spec.');
+    expect(sectionOf(spec, '## The task spec', '## Feature specs')).toContain(
+      'A one-ticket task spec lists its ticket by number and title alone.'
     );
   });
 

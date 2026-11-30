@@ -144,7 +144,7 @@ The workflow skill runs these steps in order:
 3. Build test-first (`metacoding-tdd`, or `metacoding-debug` for a bug with an unknown cause).
 4. Verify with tests and direct checks.
 5. Review the diff against the scope and the repo's standards (`metacoding-review`).
-6. Update the feature spec of each area the ticket changed, then the other docs that materially changed, and amend a decision record the build proved wrong.
+6. Update the feature spec of each area the ticket changed, then the other docs that materially changed, and correct a decision record the build proved wrong.
 7. Close with a commit or a handoff, and say explicitly that the work is complete.
 
 Steps 3 to 7 run once per ticket, and a ticket is not started while a ticket that blocks it is open. Each ticket is ticked off and closed on its own, and the workflow reports and waits for your go before the next. When the workflow commits, the records that `metacoding-spec` writes are committed on their own before the first ticket, so a ticket's commit holds only that ticket's work. When a new session is asked to continue a task with a task spec still in progress, it starts at the first ticket not yet done, without shaping the task again.
@@ -178,8 +178,8 @@ Then `metacoding-spec` turns the settled decisions into the agreed scope:
 - It starts from what is already settled and does not ask it again.
 - It writes the behavior as user stories, grouped by role: one "As a …, I want …, so that …" sentence per story, with Given/When/Then scenarios. Each scenario has an ID made of its feature area's prefix and a number, such as `UPDATE-4`. A task that changes nothing a role can observe, such as a refactor, gets success criteria and test intent instead.
 - It names a test seam for each story, so you agree to it before any test exists: the public interface the story's scenarios are tested through. It takes an interface that already exists before a new one, and the highest one that works.
-- It describes the solution and slices it into tickets. Each ticket is a vertical slice that can be built, verified, reviewed, and committed on its own. It names the scenarios it delivers and the tickets that block it. A ticket with more than five scenarios is split, and a small task stays one ticket. The one exception to vertical slices is a wide refactor, a mechanical change that breaks many callers at once. It is sliced in three stages: add the new form beside the old, move the callers in batches, remove the old form.
-- It closes with a scope summary (goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, tickets) and waits for your confirmation.
+- It describes the solution and slices it into tickets. Each ticket is a vertical slice that can be built, verified, reviewed, and committed on its own. It has a number no other ticket in the repo has, such as `T-12`, or the tracker's own number where the tracker numbers its items. It names the scenarios it delivers and the tickets that block it. A ticket with more than five scenarios is split, and a small task stays one ticket. The one exception to vertical slices is a wide refactor, a mechanical change that breaks many callers at once. It is sliced in three stages: add the new form beside the old, move the callers in batches, remove the old form.
+- It closes with a scope summary (problem, goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, tickets) and waits for your confirmation.
 - Nothing is written before you confirm. Once you do, it writes the settled terms to the glossary and the marked decisions to the decision records. A task with more than one ticket, or with a decision worth recording, is also written up as a task spec; a smaller task gets none.
 - While a task spec is in progress, a change to what it agreed is put to you as a decision and written into the task spec, with its date, before it is built.
 
@@ -205,7 +205,11 @@ Before closing, `metacoding-review` checks the diff on two separate axes:
 - **Scope:** anything missing, extra, wrong, or unproven compared with the agreed scope: the scenarios the ticket delivers, or the scope summary of a one-ticket task. It finds an unproven scenario by searching the tests for its ID, and reads the test it finds to see that it checks what the scenario's "Then" says. A task without stories is checked against its success criteria and test intent.
 - **Standards:** breaks with the repo's documented rules, departures from neighboring code, and leftovers such as debug output. Where the repo's own standards say nothing, it also checks a fixed list of code smells, and reports those to you as follow-ups instead of fixing them.
 
-Where the agent supports subagents, each axis is reviewed in a fresh context that sees only the diff and what that axis compares it with.
+The scope review also traces each scenario through the changed code, together with the error, empty and limit cases nobody wrote down.
+
+Where the agent supports subagents, each axis is reviewed in a fresh context that sees only the diff and what that axis compares it with, and the agent checks each finding that comes back against the code before it fixes or reports it.
+
+The report opens each axis with what was checked and found sound, lists the findings worst first, names any finding that was dropped, and ends with a count per axis and the worst finding in each.
 
 For the last ticket of a task with several, the scope axis runs once more on the whole change against the task spec, because tickets can each pass while the task's goal is still missed. The task spec is then marked done.
 
@@ -270,7 +274,7 @@ The workflow follows MECE documentation ownership to avoid duplication:
 It keeps five kinds of document that make the next session better informed:
 
 - **Glossary** (`/_meta/glossary.md`): the project's own terms, one line each. The agent reads it while grounding. A term settled during shaping is listed in the scope summary and written once you confirm it.
-- **Decision records** (`/_meta/architecture-decisions.md`): written only for a decision that is hard to reverse, surprising without context, and a real trade-off. The scope summary marks them with `[record]`, and they are written once you confirm it, before the build. If the build proves one wrong, the entry is amended.
+- **Decision records** (`/_meta/architecture-decisions.md`): written for a decision that is hard to reverse, surprising without context, and a real trade-off, and for any decision that supersedes or amends an earlier record. The scope summary marks them with `[record]`, and they are written once you confirm it, before the build. A decision that contradicts an earlier record names it and says whether it supersedes or amends it, and the earlier record gains a dated line that names the new one. A correction the build forces on a record is added to its entry as a dated line.
 - **Task specs** (`/_meta/specs/tasks/<date>-<slug>.md`): the confirmed scope summary of a task with more than one ticket or a decision marked `[record]`. The tickets are a checklist in the task spec unless the repo has a tracker, and a finished task spec stays as the record of what was agreed.
 - **Feature specs** (`/_meta/specs/<area>.md`): the living document of one feature area: how it works today, and its user stories by role with their scenarios. When a ticket is done, its scenarios are written into the feature spec of their area, so it says only what is built and has a test. A changed scenario keeps its ID and replaces the old text; a removed one leaves the feature spec together with its tests. A feature spec starts with the first task that delivers a scenario in its area; older behavior is not backfilled.
 - **Coding standards** (`/_meta/coding-standards.md`): the repo's rules that no automated check enforces. A rule is added when you approve a lesson from a retro.
@@ -279,7 +283,7 @@ A retro can also propose a glossary term or a decision record, which is written 
 
 Paths to source and test files, and code, stay out of task specs and feature specs: a feature spec holds none, and a task spec holds such paths only under "In scope". A short snippet that states an interface, such as a command line or a data shape, is the exception.
 
-These are the default places. Where the project map names a place, that place is used instead. For a place it has no line for, and in a repo with no project map, a repo that already keeps documents of either kind keeps its own place for them, and one that keeps a tracker current gets the tickets there. The workflow does not create a test documentation file: scenarios live in the scope summary, the task spec, and the feature spec, and the tests that prove them carry their IDs. For a task without stories, test intent lives in the scope summary, the task spec, and the tests. A repo that already keeps a test documentation file gets it updated as before.
+These are the default places. Where the project map names a place, that place is used instead. For a place it has no line for, and in a repo with no project map, a repo that already keeps documents of either kind keeps its own place for them, and one that keeps a tracker current gets the tickets there. A repo that already keeps task specs, or decision records as one file each, also keeps its own numbering and file names: a new one goes beside the others and is named as they are. The workflow does not create a test documentation file: scenarios live in the scope summary, the task spec, and the feature spec, and the tests that prove them carry their IDs. For a task without stories, test intent lives in the scope summary, the task spec, and the tests. A repo that already keeps a test documentation file gets it updated as before.
 
 ### Completion Criteria
 
