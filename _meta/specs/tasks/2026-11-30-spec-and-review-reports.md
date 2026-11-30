@@ -69,7 +69,7 @@ Scenario: SPEC-15 states the problem before the goal
 
 #### Spec skill: see which earlier decision a task reverses
 
-As a developer, I want a decision that replaces or changes an earlier record to say so, so that nobody follows a decision that no longer holds.
+As a developer, I want a decision that supersedes or amends an earlier record to say so, so that nobody follows a decision that no longer holds.
 
 ```gherkin
 Scenario: SPEC-16 names the record a decision supersedes or amends
@@ -151,6 +151,10 @@ Scenario: REVIEW-6 traces concrete cases through the change
 - A task spec follows the place and naming of the task specs a repo already has; `tasks/` and the dated name are the default only where there are none. Recorded in [architecture-decisions.md](../../architecture-decisions.md), where it amends "A frozen task spec and a living feature spec" (2026-11-28).
 - The agent checks every finding a subagent reports before acting on it.
 - Problem is required for every task, including one without stories.
+- Changed on 2026-11-30, in the review of T-3:
+  - A decision that contradicts a record is always marked `[record]`, also when it does not meet the three-part bar, so the layout reference's bar gained that exception.
+  - The story sentence above said "replaces or changes", which the glossary lists as words to avoid for supersede and amend. It now uses the two terms.
+  - The older rule for a record the build proved wrong stays a dated line on the entry. A recorded decision that no longer holds at all is put to the user and superseded by a new record.
 - Ticket numbers are one series for the whole repo, `T-<n>`. The series starts at T-1 with this task, and a tracker's own numbers take its place where the repo has a tracker.
 
 ## Terms
@@ -171,7 +175,7 @@ Supersede and amend, as defined in [glossary.md](../../glossary.md).
 - [x] **T-2. A problem statement in the scope summary**
   - Delivers: SPEC-15
   - Blocked by: none
-- [ ] **T-3. Superseding and amending decision records**
+- [x] **T-3. Superseding and amending decision records**
   - Delivers: SPEC-16, SPEC-17
   - Blocked by: none
 - [ ] **T-4. A repo's own scheme for task specs and decision records**

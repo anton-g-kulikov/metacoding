@@ -273,7 +273,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(records).toContain("use the repo's own place if it keeps decision records elsewhere");
     expect(records).toContain('the date, the decision, the alternatives considered, and why this one won');
     expect(records).toContain(
-      'amend the entry: keep its original text and add what changed and why'
+      'add a dated line to the entry that says what changed and why, and keep its text'
     );
     expect(records).toContain('**The task spec.** Write it when the task needs one');
     expect(spec).not.toContain('once the work is done');
@@ -304,7 +304,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(layout).toContain('## Glossary');
     expect(layout).toContain('## Coding Standards');
     expect(decisions).toContain('writes the entry once the user confirms the summary');
-    expect(decisions).toContain('holds the entry format and how to amend an entry');
+    expect(decisions).toContain('holds the entry format, how to amend an entry');
     expect(decisions).not.toContain('once the work is done');
     expect(glossary).toContain('once the scope summary that lists it is confirmed');
     expect(glossary).not.toContain('at the moment its meaning is settled');
@@ -3209,6 +3209,94 @@ describe('installed skill content: a problem statement', () => {
       'Close with the scope summary: problem, goal, in and out of scope,'
     );
     expect(template).toContain('- Problem:\n- Goal:\n');
+  });
+});
+
+describe('installed skill content: superseding and amending decision records', () => {
+  test('SPEC-16: a decision that contradicts a record is marked and names the record', async () => {
+    const { read } = await installFor('codex');
+    const summary = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## The scope summary',
+      '## Records written on confirmation'
+    );
+
+    expect(summary).toContain(
+      'Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date.'
+    );
+  });
+
+  test('SPEC-16: the mark says whether the decision supersedes or amends the record', async () => {
+    const { read } = await installFor('codex');
+    const summary = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## The scope summary',
+      '## Records written on confirmation'
+    );
+
+    expect(summary).toContain(
+      'Say that it supersedes the record when the earlier decision no longer holds, and that it amends the record when the earlier decision holds with a change.'
+    );
+  });
+
+  test('SPEC-17: the new record names the old one', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'A record that supersedes or amends an earlier one says so and names it.'
+    );
+  });
+
+  test('SPEC-17: the old record keeps its text and gains a dated line', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'Add a dated line to the earlier record that names the new one and says whether the new one supersedes or amends it. The earlier record keeps its text.'
+    );
+  });
+
+  test('SPEC-16: the layout reference lets such a decision past its three-part bar', async () => {
+    const { read } = await installFor('codex');
+    const layout = read('metacoding-workflow/references/repository-organization.md');
+
+    expect(sectionOf(layout, '## Decision Records', '## Glossary')).toContain(
+      'Record a decision only when all three are true, or when it supersedes or amends a record that is already here:'
+    );
+  });
+
+  test('SPEC-17: a correction the build forces is a dated line, and a reversal is a new record', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'A correction the build forces on a record is smaller and gets no record of its own: add a dated line to the entry that says what changed and why, and keep its text.'
+    );
+    expect(records).toContain(
+      'When the build shows that a recorded decision no longer holds at all, that is a new decision: put it to the user, and write it as a record that supersedes the old one.'
+    );
+  });
+
+  test('SPEC-17: the layout reference leaves the rule to the spec skill', async () => {
+    const { read } = await installFor('codex');
+    const layout = read('metacoding-workflow/references/repository-organization.md');
+
+    expect(sectionOf(layout, '## Decision Records', '## Glossary')).toContain(
+      'The skill holds the entry format, how to amend an entry, and how one record supersedes or amends another.'
+    );
   });
 });
 

@@ -120,6 +120,8 @@ Under "Tickets", list the tickets in build order and give each its number, a tit
 
 Under "Decisions made", put `[record]` in front of each decision that is hard to reverse, surprising without context, and a real trade-off between workable alternatives. Confirming the summary also approves writing those as decision records.
 
+Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date. Say that it supersedes the record when the earlier decision no longer holds, and that it amends the record when the earlier decision holds with a change.
+
 Under "Terms", list each term that was settled, with its meaning and the words to avoid. When the repo has no glossary yet, propose creating one there, by default at `/_meta/glossary.md`: confirming the summary approves it.
 
 Changing files starts after that confirmation. The confirmed summary is the agreed scope for everything that follows: the tickets are built one at a time, each ticket's scenarios, or its test intent, seed its test-first work, and reviews check each ticket and then the whole change against the summary.
@@ -131,7 +133,7 @@ When the user told you to proceed without questions, send the scope summary with
 Once the scope summary is confirmed, write these records before any other file changes:
 
 - **Terms.** Add each term listed under Terms to the glossary, or correct its entry: the term, its meaning in this project, and the words to avoid for it. The default place is `/_meta/glossary.md`; use the repo's own glossary if it keeps one elsewhere.
-- **Decisions.** Write each decision marked `[record]` to the decision records: the date, the decision, the alternatives considered, and why this one won. The default place is `/_meta/architecture-decisions.md`; use the repo's own place if it keeps decision records elsewhere. If the build later proves a recorded decision wrong, amend the entry: keep its original text and add what changed and why.
+- **Decisions.** Write each decision marked `[record]` to the decision records: the date, the decision, the alternatives considered, and why this one won. A record that supersedes or amends an earlier one says so and names it. Add a dated line to the earlier record that names the new one and says whether the new one supersedes or amends it. The earlier record keeps its text. The default place is `/_meta/architecture-decisions.md`; use the repo's own place if it keeps decision records elsewhere. A correction the build forces on a record is smaller and gets no record of its own: add a dated line to the entry that says what changed and why, and keep its text. When the build shows that a recorded decision no longer holds at all, that is a new decision: put it to the user, and write it as a record that supersedes the old one.
 - **The task spec.** Write it when the task needs one, as the next section describes.
 
 No feature spec is written now. Feature specs are written ticket by ticket, as the Feature specs section describes.
