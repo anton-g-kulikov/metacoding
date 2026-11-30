@@ -95,6 +95,7 @@ The scope is agreed when both are true:
 
 ```text
 Scope summary
+Problem:
 Goal:
 In scope:
 Out of scope:
@@ -106,6 +107,10 @@ Terms:
 Assumptions:
 Tickets:
 ```
+
+Under "Problem", say what is wrong or missing today, for whom, and who asked, in a few sentences. When nobody asked, say how the gap came to light. Every task has one, a task without stories too. The decisions summary of `metacoding-shape` holds the problem and the outcome together under its goal: separate them here.
+
+Under "Goal", give the outcome the task achieves, in one line.
 
 Under "Stories", give the stories as the Stories section describes. A task without stories has "Success criteria:" and "Test intent:" where "Stories:" is.
 
@@ -146,6 +151,8 @@ Put the task spec where the repo already keeps task specs or documents of that k
 # Task spec: <title>
 
 - Status: in progress
+
+## Problem
 
 ## Goal
 

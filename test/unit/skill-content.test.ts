@@ -183,6 +183,7 @@ describe('installed skill content: durable artifacts', () => {
     const template = read('metacoding-workflow/assets/templates/task-entry.md');
     const spec = read('metacoding-spec/SKILL.md');
     const summaryFields = [
+      'Problem:',
       'Goal:',
       'In scope:',
       'Out of scope:',
@@ -501,6 +502,7 @@ describe('installed skill content: the task spec', () => {
     expect(formatStart).toBeGreaterThan(-1);
     expect(format).toContain('- Status: in progress');
     for (const heading of [
+      '## Problem',
       '## Goal',
       '## In scope',
       '## Out of scope',
@@ -2602,7 +2604,7 @@ describe('installed skill content: stories in the scope summary', () => {
     const shaping = sectionOf(rules, '2. Shape the task', '3. Build test-first.');
 
     expect(shaping).toContain(
-      'Close with the scope summary: goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, and the tickets the solution is sliced into.'
+      'Close with the scope summary: problem, goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, and the tickets the solution is sliced into.'
     );
     expect(shaping).toContain('write the behavior as stories');
     expect(template).toContain('- Stories:');
@@ -3149,6 +3151,64 @@ describe('installed skill content: test seams, and no paths in specs', () => {
     expect(sectionOf(tdd, '## Before the first loop', '## The loop')).toContain(
       'When none was agreed and the right interface is unclear or does not exist yet, settle it with the user before writing tests.'
     );
+  });
+});
+
+describe('installed skill content: a problem statement', () => {
+  test('SPEC-15: the scope summary has a Problem field before Goal', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+    const summary = sectionOf(spec, '## The scope summary', '## Records written on confirmation');
+
+    expect(codeBlock(summary, '```text\nScope summary')).toContain(
+      'Scope summary\nProblem:\nGoal:\n'
+    );
+    expect(summary).toContain(
+      'Under "Problem", say what is wrong or missing today, for whom, and who asked, in a few sentences. When nobody asked, say how the gap came to light.'
+    );
+  });
+
+  test('SPEC-15: the goal after the problem is the outcome, taken apart from it', async () => {
+    const { read } = await installFor('codex');
+    const summary = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## The scope summary',
+      '## Records written on confirmation'
+    );
+
+    expect(summary).toContain('Under "Goal", give the outcome the task achieves, in one line.');
+    expect(summary).toContain(
+      'The decisions summary of `metacoding-shape` holds the problem and the outcome together under its goal: separate them here.'
+    );
+  });
+
+  test('SPEC-15: every task has a problem statement, with or without stories', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+
+    expect(
+      sectionOf(spec, '## The scope summary', '## Records written on confirmation')
+    ).toContain('Every task has one, a task without stories too.');
+  });
+
+  test('SPEC-15: the task spec has a Problem section in the same place', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+
+    expect(
+      codeBlock(sectionOf(spec, '## The task spec', '## Feature specs'), '```text\n# Task spec:')
+    ).toContain('- Status: in progress\n\n## Problem\n\n## Goal\n');
+  });
+
+  test('SPEC-15: the workflow rules and the task entry template carry the field', async () => {
+    const { read } = await installFor('codex');
+    const rules = read('metacoding-workflow/references/workflow-rules.md');
+    const template = read('metacoding-workflow/assets/templates/task-entry.md');
+
+    expect(sectionOf(rules, '2. Shape the task', '3. Build test-first.')).toContain(
+      'Close with the scope summary: problem, goal, in and out of scope,'
+    );
+    expect(template).toContain('- Problem:\n- Goal:\n');
   });
 });
 

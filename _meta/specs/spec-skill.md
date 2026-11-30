@@ -6,7 +6,7 @@
 
 ## Solution
 
-The skill starts from decisions that are already settled. It writes behavior a role can observe as stories grouped by role, each with Given/When/Then scenarios that carry an ID; a task without such behavior gets success criteria and test intent instead. It names a test seam for each story: the public interface its scenarios are tested through, preferring an interface that already exists and the highest one that works. It then describes the solution and slices it into tickets. Each ticket is a vertical slice that names the scenarios it delivers and the tickets that block it; a ticket that delivers no scenario has success criteria and test intent of its own. A ticket with more than five scenarios is split. Each ticket has a number no other ticket in the repo has, written like `T-12`: its count is one above the highest among the `T-` numbers in the repo's task specs, starting at `T-1`, and tickets name each other by those numbers. Where the repo's tracker numbers its own items, a ticket takes the tracker's number once it is created there and has only a title until then. A one-ticket task that is recorded in neither a task spec nor a tracker has no ticket number. A wide refactor is the exception to vertical slices: it is sliced as add the new form beside the old, move the callers in batches, remove the old form. It sends a scope summary and waits for the user to confirm it. A decision that is still open goes back to the shape skill.
+The skill starts from decisions that are already settled. It writes behavior a role can observe as stories grouped by role, each with Given/When/Then scenarios that carry an ID; a task without such behavior gets success criteria and test intent instead. It names a test seam for each story: the public interface its scenarios are tested through, preferring an interface that already exists and the highest one that works. It then describes the solution and slices it into tickets. Each ticket is a vertical slice that names the scenarios it delivers and the tickets that block it; a ticket that delivers no scenario has success criteria and test intent of its own. A ticket with more than five scenarios is split. Each ticket has a number no other ticket in the repo has, written like `T-12`: its count is one above the highest among the `T-` numbers in the repo's task specs, starting at `T-1`, and tickets name each other by those numbers. Where the repo's tracker numbers its own items, a ticket takes the tracker's number once it is created there and has only a title until then. A one-ticket task that is recorded in neither a task spec nor a tracker has no ticket number. A wide refactor is the exception to vertical slices: it is sliced as add the new form beside the old, move the callers in batches, remove the old form. It sends a scope summary and waits for the user to confirm it. The summary opens with the problem: what is wrong or missing today, for whom, and who asked or how the gap came to light. Every task has one. The goal after it is the outcome the task achieves, in one line. A decision that is still open goes back to the shape skill.
 
 On confirmation it writes the settled terms to the glossary, the decisions the summary marked to the decision records, and a task spec when the task has more than one ticket or a marked decision. A task spec is the record of one task, kept under `/_meta/specs/tasks/` and frozen once the task is done.
 
@@ -122,4 +122,16 @@ Scenario: SPEC-20 gives each ticket a unique number
   When the agent writes the scope summary
   Then each ticket has a number no other ticket in the repo has
   And "Blocked by" names tickets by those numbers
+```
+
+#### Know why a task exists
+
+As a developer, I want the agreed scope to say what is wrong today and for whom, so that a later reader knows why the task was done.
+
+```gherkin
+Scenario: SPEC-15 states the problem before the goal
+  Given a task whose decisions are settled
+  When the agent writes the scope summary
+  Then it has a Problem field before Goal that says what is wrong or missing today, for whom, and who asked
+  And the task spec has a Problem section in the same place
 ```

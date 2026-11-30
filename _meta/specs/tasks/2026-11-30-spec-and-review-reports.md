@@ -168,7 +168,7 @@ Supersede and amend, as defined in [glossary.md](../../glossary.md).
 - [x] **T-1. Unique ticket numbers**
   - Delivers: SPEC-20
   - Blocked by: none
-- [ ] **T-2. A problem statement in the scope summary**
+- [x] **T-2. A problem statement in the scope summary**
   - Delivers: SPEC-15
   - Blocked by: none
 - [ ] **T-3. Superseding and amending decision records**
