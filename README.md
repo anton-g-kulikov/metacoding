@@ -144,7 +144,7 @@ The workflow skill runs these steps in order:
 3. Build test-first (`metacoding-tdd`, or `metacoding-debug` for a bug with an unknown cause).
 4. Verify with tests and direct checks.
 5. Review the diff against the scope and the repo's standards (`metacoding-review`).
-6. Update the feature spec of each area the ticket changed, then the other docs that materially changed, and amend a decision record the build proved wrong.
+6. Update the feature spec of each area the ticket changed, then the other docs that materially changed, and correct a decision record the build proved wrong.
 7. Close with a commit or a handoff, and say explicitly that the work is complete.
 
 Steps 3 to 7 run once per ticket, and a ticket is not started while a ticket that blocks it is open. Each ticket is ticked off and closed on its own, and the workflow reports and waits for your go before the next. When the workflow commits, the records that `metacoding-spec` writes are committed on their own before the first ticket, so a ticket's commit holds only that ticket's work. When a new session is asked to continue a task with a task spec still in progress, it starts at the first ticket not yet done, without shaping the task again.
@@ -178,7 +178,7 @@ Then `metacoding-spec` turns the settled decisions into the agreed scope:
 - It starts from what is already settled and does not ask it again.
 - It writes the behavior as user stories, grouped by role: one "As a …, I want …, so that …" sentence per story, with Given/When/Then scenarios. Each scenario has an ID made of its feature area's prefix and a number, such as `UPDATE-4`. A task that changes nothing a role can observe, such as a refactor, gets success criteria and test intent instead.
 - It names a test seam for each story, so you agree to it before any test exists: the public interface the story's scenarios are tested through. It takes an interface that already exists before a new one, and the highest one that works.
-- It describes the solution and slices it into tickets. Each ticket is a vertical slice that can be built, verified, reviewed, and committed on its own. It has a number no other ticket in the repo has, such as `T-12`, or the tracker's own number where the repo has a tracker. It names the scenarios it delivers and the tickets that block it. A ticket with more than five scenarios is split, and a small task stays one ticket. The one exception to vertical slices is a wide refactor, a mechanical change that breaks many callers at once. It is sliced in three stages: add the new form beside the old, move the callers in batches, remove the old form.
+- It describes the solution and slices it into tickets. Each ticket is a vertical slice that can be built, verified, reviewed, and committed on its own. It has a number no other ticket in the repo has, such as `T-12`, or the tracker's own number where the tracker numbers its items. It names the scenarios it delivers and the tickets that block it. A ticket with more than five scenarios is split, and a small task stays one ticket. The one exception to vertical slices is a wide refactor, a mechanical change that breaks many callers at once. It is sliced in three stages: add the new form beside the old, move the callers in batches, remove the old form.
 - It closes with a scope summary (problem, goal, in and out of scope, solution, stories, test seams, decisions, terms, assumptions, tickets) and waits for your confirmation.
 - Nothing is written before you confirm. Once you do, it writes the settled terms to the glossary and the marked decisions to the decision records. A task with more than one ticket, or with a decision worth recording, is also written up as a task spec; a smaller task gets none.
 - While a task spec is in progress, a change to what it agreed is put to you as a decision and written into the task spec, with its date, before it is built.
@@ -205,7 +205,11 @@ Before closing, `metacoding-review` checks the diff on two separate axes:
 - **Scope:** anything missing, extra, wrong, or unproven compared with the agreed scope: the scenarios the ticket delivers, or the scope summary of a one-ticket task. It finds an unproven scenario by searching the tests for its ID, and reads the test it finds to see that it checks what the scenario's "Then" says. A task without stories is checked against its success criteria and test intent.
 - **Standards:** breaks with the repo's documented rules, departures from neighboring code, and leftovers such as debug output. Where the repo's own standards say nothing, it also checks a fixed list of code smells, and reports those to you as follow-ups instead of fixing them.
 
-Where the agent supports subagents, each axis is reviewed in a fresh context that sees only the diff and what that axis compares it with.
+The scope review also traces each scenario through the changed code, together with the error, empty and limit cases nobody wrote down.
+
+Where the agent supports subagents, each axis is reviewed in a fresh context that sees only the diff and what that axis compares it with, and the agent checks each finding that comes back against the code before it fixes or reports it.
+
+The report opens each axis with what was checked and found sound, lists the findings worst first, names any finding that was dropped, and ends with a count per axis and the worst finding in each.
 
 For the last ticket of a task with several, the scope axis runs once more on the whole change against the task spec, because tickets can each pass while the task's goal is still missed. The task spec is then marked done.
 

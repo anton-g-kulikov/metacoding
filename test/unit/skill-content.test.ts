@@ -304,7 +304,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(layout).toContain('## Glossary');
     expect(layout).toContain('## Coding Standards');
     expect(decisions).toContain('writes the entry once the user confirms the summary');
-    expect(decisions).toContain('holds the entry format, how to amend an entry');
+    expect(decisions).toContain('holds the entry format, how to correct an entry the build proved wrong');
     expect(decisions).not.toContain('once the work is done');
     expect(glossary).toContain('once the scope summary that lists it is confirmed');
     expect(glossary).not.toContain('at the moment its meaning is settled');
@@ -351,7 +351,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(grounding).toContain('glossary');
     expect(grounding).toContain('decision records');
     expect(artifacts).toContain(
-      'Amend a decision record the build proved wrong, as the `metacoding-spec` skill describes'
+      'Correct a decision record the build proved wrong, as the `metacoding-spec` skill describes'
     );
     expect(artifacts).not.toContain('Write each decision marked');
     expect(skill).not.toContain('write the decision records the scope summary marked');
@@ -3295,7 +3295,7 @@ describe('installed skill content: superseding and amending decision records', (
     const layout = read('metacoding-workflow/references/repository-organization.md');
 
     expect(sectionOf(layout, '## Decision Records', '## Glossary')).toContain(
-      'The skill holds the entry format, how to amend an entry, and how one record supersedes or amends another.'
+      'The skill holds the entry format, how to correct an entry the build proved wrong, and how one record supersedes or amends another.'
     );
   });
 });
@@ -3373,8 +3373,131 @@ describe("installed skill content: a repo's own scheme for its records", () => {
     );
 
     expect(records).toContain(
-      'Say that it supersedes or amends another record, and mark that record, the way those files already do.'
+      'Say that it supersedes or amends another record, and mark that record, the way those files already do. Where they have a way of their own, such as a status line, use it in place of the dated line.'
     );
+  });
+});
+
+describe('installed skill content: a review report that can be acted on', () => {
+  test('REVIEW-3: each axis opens with what was checked and found sound', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Report', '## After the report')
+    ).toContain(
+      '- Open each axis with one or two lines on what was checked and found sound, so that the reader knows what the review covered.'
+    );
+  });
+
+  test("REVIEW-4: the agent checks a subagent's finding before it fixes or reports it", async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Who reviews', '## The two axes')
+    ).toContain(
+      'What a subagent reports is a claim. Check each finding against the code before you fix it or report it.'
+    );
+  });
+
+  test('REVIEW-4: a finding that does not hold is dropped, and the report says so', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Who reviews', '## The two axes')
+    ).toContain(
+      'Drop a finding that does not hold, and say in the report which one you dropped and why.'
+    );
+  });
+
+  test('REVIEW-3: each subagent says what it checked, and the agent writes the report', async () => {
+    const { read } = await installFor('codex');
+    const review = read('metacoding-review/SKILL.md');
+
+    expect(sectionOf(review, '## Who reviews', '## The two axes')).toContain(
+      'Ask each subagent to say, with its findings, what it checked and found sound.'
+    );
+    expect(sectionOf(review, '## Report', '## After the report')).toContain(
+      'Write the report yourself, once the findings are checked.'
+    );
+  });
+
+  test('REVIEW-4: a dropped finding is named after the lists and not counted', async () => {
+    const { read } = await installFor('codex');
+    const review = read('metacoding-review/SKILL.md');
+
+    expect(sectionOf(review, '## Report', '## After the report')).toContain(
+      '- After the lists, name each finding you dropped because it did not hold, with the reason. A dropped finding is not counted.'
+    );
+    expect(sectionOf(review, '## After the report')).toContain(
+      'A dropped finding needs none of the three.'
+    );
+  });
+
+  test('REVIEW-5: after the last ticket, the whole change is a third list with its own count', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## After the last ticket', '## Report')
+    ).toContain(
+      'Report it as a third list, `Whole change`, after the two axes, with its own opening lines and its own count.'
+    );
+  });
+
+  test('REVIEW-5: the findings of each axis are listed worst first', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Report', '## After the report')
+    ).toContain(
+      '- List the findings of each axis worst first. On the scope axis that is Wrong and Missing, then Unproven, then Extra. On the standards axis it is a break with a documented rule, then a departure from neighboring code, then leftovers, then smells.'
+    );
+  });
+
+  test('REVIEW-5: the report ends with a count per axis and the worst finding in each', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '## Report', '## After the report')
+    ).toContain('- End the report with a count for each axis and the worst finding in each.');
+  });
+
+  test('REVIEW-6: the scope reviewer traces each scenario and the cases nobody wrote down', async () => {
+    const { read } = await installFor('codex');
+    const scope = sectionOf(read('metacoding-review/SKILL.md'), '**Scope.**', '**Standards.**');
+
+    expect(scope).toContain(
+      'Do not stop at comparing the diff with the scope as it is written. Trace each scenario through the changed code, and then the cases nobody wrote down: an error, an empty input, a value at its limit.'
+    );
+  });
+
+  test('REVIEW-6: a case fails against the agreed scope, and a gap in the scope goes to the user', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '**Scope.**', '**Standards.**')
+    ).toContain(
+      'A case fails when the change does not do what the scope agreed. Where the scope says nothing about the case, it is a gap in the scope: put it to the user as a follow-up.'
+    );
+  });
+
+  test('REVIEW-6: the scope reviewer is given the files the diff touches, and traces the whole change too', async () => {
+    const { read } = await installFor('codex');
+    const review = read('metacoding-review/SKILL.md');
+
+    expect(sectionOf(review, '## Who reviews', '## The two axes')).toContain(
+      'So are the files the diff touches, because it traces cases through them.'
+    );
+    expect(sectionOf(review, '## After the last ticket', '## Report')).toContain(
+      'Trace cases in this pass too, across the tickets.'
+    );
+  });
+
+  test('REVIEW-6: a traced case that fails is a Wrong finding', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-review/SKILL.md'), '**Scope.**', '**Standards.**')
+    ).toContain('Report a case that fails as Wrong.');
   });
 });
 

@@ -36,7 +36,7 @@
    - Update the feature spec of each feature area the ticket changed, as the `metacoding-spec` skill describes: write the ticket's scenarios into it, and correct its Solution section when the ticket changed how the area works. Do this before the ticket is marked done, so that the feature spec is part of the ticket's commit. Then check that every scenario the ticket delivered is in the feature spec with the text that was agreed.
    - Refresh docs, task/status notes, changelog entries, or operational notes only when they materially changed.
    - Update the one artifact that owns the concept instead of duplicating the same information, as `references/repository-organization.md` describes.
-   - Amend a decision record the build proved wrong, as the `metacoding-spec` skill describes.
+   - Correct a decision record the build proved wrong, as the `metacoding-spec` skill describes.
    - Handle task specs, feature specs, tickets, and test records as `references/repository-organization.md` describes.
    - Keep system docs evergreen and free of task status.
 7. Close the loop.

@@ -23,6 +23,8 @@
 
 **Why.** The decision is made when the user confirms it, and the build should follow a decision that is already on record, together with the spec that refers to it. Writing afterwards avoids recording a decision that did not survive the build, but an amended entry tells a future reader more than a missing one.
 
+**Amended 2026-11-30.** What the artifact step does with a record the build proved wrong is now two cases: a correction is a dated line on the entry, and a decision that no longer holds at all is put to the user and superseded by a new record.
+
 ## 2026-11-27: Update reads the init answers back from project-context.md
 
 **Decision.** `metacoding update` takes the project name, description, tech stack and project type from the installed `references/project-context.md` of each vendor, and falls back to project detection for a value it cannot find. The labels of those four lines are a format that `update` depends on.

@@ -85,7 +85,7 @@ The `metacoding-spec` skill decides which tasks need a task spec, writes it once
 2. **Surprising without context.** Someone reading the code would wonder why it was done this way.
 3. **A real trade-off.** There were workable alternatives, and this one was chosen for stated reasons.
 
-A decision reaches this file through the scope summary: the `metacoding-spec` skill marks it `[record]` and writes the entry once the user confirms the summary, before the build starts. The skill holds the entry format, how to amend an entry, and how one record supersedes or amends another.
+A decision reaches this file through the scope summary: the `metacoding-spec` skill marks it `[record]` and writes the entry once the user confirms the summary, before the build starts. The skill holds the entry format, how to correct an entry the build proved wrong, and how one record supersedes or amends another.
 
 A retro can add an entry too: the `metacoding-retro` skill proposes it in a lesson and writes it once the user approves.
 
