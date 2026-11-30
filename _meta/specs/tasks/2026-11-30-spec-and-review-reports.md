@@ -155,6 +155,10 @@ Scenario: REVIEW-6 traces concrete cases through the change
   - A decision that contradicts a record is always marked `[record]`, also when it does not meet the three-part bar, so the layout reference's bar gained that exception.
   - The story sentence above said "replaces or changes", which the glossary lists as words to avoid for supersede and amend. It now uses the two terms.
   - The older rule for a record the build proved wrong stays a dated line on the entry. A recorded decision that no longer holds at all is put to the user and superseded by a new record.
+- Added on 2026-11-30, in the review of T-4, because the rule could not be followed without them:
+  - What counts as an existing task spec: a document that records one piece of work, by a number, a date, or a status. When the agent cannot tell, it asks.
+  - Which folder is the specs folder in a repo with no project map, and which naming wins where the existing task specs are named in two ways: the most recent.
+  - A numbered decision record is named by its number, and the first file in an empty folder is `0001-<slug>.md`.
 - Ticket numbers are one series for the whole repo, `T-<n>`. The series starts at T-1 with this task, and a tracker's own numbers take its place where the repo has a tracker.
 
 ## Terms
@@ -178,7 +182,7 @@ Supersede and amend, as defined in [glossary.md](../../glossary.md).
 - [x] **T-3. Superseding and amending decision records**
   - Delivers: SPEC-16, SPEC-17
   - Blocked by: none
-- [ ] **T-4. A repo's own scheme for task specs and decision records**
+- [x] **T-4. A repo's own scheme for task specs and decision records**
   - Delivers: SPEC-5, SPEC-18, SPEC-19
   - Blocked by: T-3
 - [ ] **T-5. A review report that can be acted on**

@@ -10,7 +10,7 @@ The skill starts from decisions that are already settled. It writes behavior a r
 
 A settled decision that contradicts an existing decision record is always marked, and names the record it supersedes, when the earlier decision no longer holds, or amends, when it holds with a change.
 
-On confirmation it writes the settled terms to the glossary, the decisions the summary marked to the decision records, and a task spec when the task has more than one ticket or a marked decision. A record that supersedes or amends an earlier one names it, and the earlier record keeps its text and gains a dated line that names the new one. A correction the build forces on a record is a dated line on its entry, with no record of its own. A task spec is the record of one task, kept under `/_meta/specs/tasks/` and frozen once the task is done.
+On confirmation it writes the settled terms to the glossary, the decisions the summary marked to the decision records, and a task spec when the task has more than one ticket or a marked decision. A record that supersedes or amends an earlier one names it, and the earlier record keeps its text and gains a dated line that names the new one. A correction the build forces on a record is a dated line on its entry, with no record of its own. A task spec is the record of one task, frozen once the task is done. It goes beside the task specs the repo already keeps and is named as they are: their numbering, their layout, and their file name, following the most recent where they differ. A document counts as a task spec when it records one piece of work, by a number, a date, or a status; when the agent cannot tell, it asks. Where the specs folder holds none yet, it goes to that folder's `tasks/` folder under a dated name, by default `/_meta/specs/tasks/`. Decision records kept one file each are handled the same way: a new record is a new file with the next number and the naming of the others, and it says that it supersedes or amends another the way those files do.
 
 A feature spec is the living document of one feature area, kept at `/_meta/specs/<area>.md`, with an ID prefix, a Solution section, and the stories by role. It is not written on confirmation: a ticket's scenarios go into it when the ticket is done. A changed scenario replaces the old text under its ID, and a removed one is deleted together with its test. The first ticket that delivers a scenario in an area starts that area's feature spec, with no stories for older behavior. A new scenario's ID uses the prefix its feature spec states and the number one above the highest any spec holds for that prefix. A repo that keeps either kind of document elsewhere keeps its own place.
 
@@ -61,8 +61,9 @@ As a developer, I want what a feature does today in one place, so that I do not 
 ```gherkin
 Scenario: SPEC-5 writes the task spec under tasks/
   Given a confirmed summary with more than one ticket or a marked decision
+  And a specs folder that holds no task spec yet
   When the records are written
-  Then the task spec is at /_meta/specs/tasks/<date>-<slug>.md, or the repo's own place
+  Then the task spec is at <specs folder>/tasks/<date>-<slug>.md
 
 Scenario: SPEC-6 gives a feature spec one place and one format
   Given a feature area
@@ -153,4 +154,21 @@ Scenario: SPEC-17 marks the old record when the new one is written
   When the records are written
   Then the new record names the old one
   And the old record keeps its text and gains a dated line naming the new one
+```
+
+#### Keep my repo's own scheme for its records
+
+As a developer, I want new task specs and decision records to follow the ones my repo already has, so that the skills start no second scheme.
+
+```gherkin
+Scenario: SPEC-18 names a task spec after the ones already there
+  Given a specs folder that already holds task specs
+  When a task spec is written
+  Then it goes beside them and follows their numbering, layout and file name
+
+Scenario: SPEC-19 names a decision record after the files already there
+  Given decision records kept one file per decision
+  When a marked decision is written
+  Then it is a new file with the next number and the naming of those files
+  And it says "supersedes" and "amends" the way those files do
 ```

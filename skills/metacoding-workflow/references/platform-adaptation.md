@@ -6,7 +6,7 @@ These fallbacks come after the project map, `.metacoding/project.md`: where it n
 
 If the repo has no tracker, such as issues or a task list it keeps current:
 
-- the tickets of a task spec are a checklist in the task spec, which goes to `/_meta/specs/tasks/<date>-<slug>.md` unless the repo keeps task specs elsewhere
+- the tickets of a task spec are a checklist in the task spec, which goes where the `metacoding-spec` skill says: beside the task specs the repo already keeps, and by default to `/_meta/specs/tasks/<date>-<slug>.md`
 - for a task that needs no task spec, the confirmed scope summary in the conversation is the record
 - write a task entry in the shape of `assets/templates/task-entry.md` only when the user asks for a durable one, in the place they name
 

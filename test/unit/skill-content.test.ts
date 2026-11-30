@@ -92,7 +92,7 @@ describe('installed skill content: durable artifacts', () => {
     expect(prescribed).not.toContain('project-task-list.md');
     expect(prescribed).not.toContain('test-documentation.md');
     expect(records).toContain('`metacoding-spec` skill decides which tasks need a task spec');
-    expect(records).toContain('where the repo already keeps task specs');
+    expect(records).toContain('beside the task specs the repo already keeps');
     expect(records).toContain('`/_meta/specs/tasks/<date>-<slug>.md`');
     expect(records).toContain("go to the repo's tracker when it keeps one current");
     expect(records).toContain('checklist in the task spec');
@@ -486,7 +486,7 @@ describe('installed skill content: the task spec', () => {
     const section = sectionOf(spec, '## The task spec', '## Feature specs');
 
     expect(spec).toContain('## The task spec');
-    expect(section).toContain('where the repo already keeps task specs');
+    expect(section).toContain('beside the task specs the repo already keeps');
     expect(section).toContain('`/_meta/specs/tasks/<date>-<slug>.md`');
     expect(section).toContain('`YYYY-MM-DD`');
   });
@@ -1694,7 +1694,7 @@ describe('installed skill content: using the project map', () => {
       'Where the project map names a place, use that place wherever this skill reads or writes the glossary, a decision record, a task spec, a feature spec, or a ticket, and create it there when it does not exist yet.'
     );
     expect(section).toContain(
-      'The specs line names one folder: feature specs go in it, and task specs go in its `tasks/` folder.'
+      'The specs line names one folder. Feature specs go in it. Task specs go beside the task specs it already holds, or in its `tasks/` folder when it holds none, as the task spec section describes.'
     );
   });
 
@@ -2684,7 +2684,7 @@ describe('installed skill content: task specs and feature specs', () => {
     const section = taskSpecOf(read('metacoding-spec/SKILL.md'));
 
     expect(section).toContain(
-      'Put the task spec where the repo already keeps task specs or documents of that kind. When it has no such place, use `/_meta/specs/tasks/<date>-<slug>.md`, with the date as `YYYY-MM-DD`.'
+      'Where the specs folder holds no task spec yet, use its `tasks/` folder and the name `<date>-<slug>.md`, with the date as `YYYY-MM-DD`. In a repo with no specs folder, that is `/_meta/specs/tasks/<date>-<slug>.md`.'
     );
     expect(section).toContain('```text\n# Task spec: <title>');
     expect(section).toContain(
@@ -2868,7 +2868,7 @@ describe('installed skill content: the workflow keeps both specs current', () =>
       'A feature spec goes where the repo already keeps documents of that kind. When it has no such place, it goes to `/_meta/specs/<area>.md`.'
     );
     expect(records).toContain(
-      'A task spec goes where the repo already keeps task specs. When it has no such place, it goes to `/_meta/specs/tasks/<date>-<slug>.md`.'
+      "A task spec goes beside the task specs the repo already keeps, named as they are. Where it keeps none, it goes to the `tasks/` folder of the repo's specs folder, by default `/_meta/specs/tasks/<date>-<slug>.md`. The `metacoding-spec` skill holds the rule."
     );
     expect(records).toContain(
       'holds the rules and the file formats of task specs and feature specs. This reference covers only where things go:'
@@ -3222,7 +3222,7 @@ describe('installed skill content: superseding and amending decision records', (
     );
 
     expect(summary).toContain(
-      'Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date.'
+      'Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date, or by its number where the records are numbered.'
     );
   });
 
@@ -3296,6 +3296,84 @@ describe('installed skill content: superseding and amending decision records', (
 
     expect(sectionOf(layout, '## Decision Records', '## Glossary')).toContain(
       'The skill holds the entry format, how to amend an entry, and how one record supersedes or amends another.'
+    );
+  });
+});
+
+describe("installed skill content: a repo's own scheme for its records", () => {
+  test('SPEC-18: a task spec goes beside the ones already there and is named as they are', async () => {
+    const { read } = await installFor('codex');
+    const section = sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs');
+
+    expect(section).toContain(
+      'Put the task spec beside the task specs the repo already keeps, and name it as they are named: look at them before you write, and follow their numbering, their layout, such as a folder for each, and their file name.'
+    );
+  });
+
+  test('SPEC-18: where the existing task specs are named in two ways, the most recent wins', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs')
+    ).toContain('When they are named in more than one way, follow the most recent.');
+  });
+
+  test('SPEC-18: the skill says what counts as a task spec, and asks when it cannot tell', async () => {
+    const { read } = await installFor('codex');
+    const section = sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs');
+
+    expect(section).toContain(
+      'A document already there counts as a task spec when it records one piece of work: it is numbered or dated, or carries a status such as done. A document that says how a part of the product works today is a feature spec.'
+    );
+    expect(section).toContain('When you cannot tell which the documents are, ask the user.');
+  });
+
+  test('SPEC-5: the specs folder is the one the project map names, or the one the repo already uses', async () => {
+    const { read } = await installFor('codex');
+
+    expect(
+      sectionOf(read('metacoding-spec/SKILL.md'), '## The task spec', '## Feature specs')
+    ).toContain(
+      'The specs folder is the one the project map names. With no line for it, it is the folder where the repo already keeps such documents, and `/_meta/specs/` when it keeps none.'
+    );
+  });
+
+  test('SPEC-18: the layout and platform references leave the rule to the spec skill', async () => {
+    const { read } = await installFor('codex');
+    const layout = read('metacoding-workflow/references/repository-organization.md');
+    const adaptation = read('metacoding-workflow/references/platform-adaptation.md');
+
+    expect(sectionOf(layout, '## Project Map', '## Specs, Tickets, and Test Records')).toContain(
+      '- The specs line names one folder: feature specs go in it, and the `metacoding-spec` skill says where in it a task spec goes.'
+    );
+    expect(sectionOf(adaptation, '## Missing Task Tracking', '## Missing Feature Specs')).toContain(
+      'which goes where the `metacoding-spec` skill says: beside the task specs the repo already keeps, and by default to `/_meta/specs/tasks/<date>-<slug>.md`'
+    );
+  });
+
+  test('SPEC-19: a decision record kept as its own file takes the next number and the naming of the others', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'Where the repo keeps one file for each decision, write the record as a new file: take the next number and the naming from the files already there, and start at `0001-<slug>.md` where the folder is still empty.'
+    );
+  });
+
+  test('SPEC-19: such a record says "supersedes" and "amends" the way the other files do', async () => {
+    const { read } = await installFor('codex');
+    const records = sectionOf(
+      read('metacoding-spec/SKILL.md'),
+      '## Records written on confirmation',
+      '## The task spec'
+    );
+
+    expect(records).toContain(
+      'Say that it supersedes or amends another record, and mark that record, the way those files already do.'
     );
   });
 });

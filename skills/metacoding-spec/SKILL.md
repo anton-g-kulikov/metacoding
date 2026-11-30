@@ -17,7 +17,7 @@ When a decision that would change what gets built or how it is tested is still o
 
 When the repo has a project map, `.metacoding/project.md`, read it before writing the scope summary. The `metacoding-onboard` skill writes it, and it names where this repo keeps its tracker, its specs, its glossary, and its decision records.
 
-Where the project map names a place, use that place wherever this skill reads or writes the glossary, a decision record, a task spec, a feature spec, or a ticket, and create it there when it does not exist yet. The specs line names one folder: feature specs go in it, and task specs go in its `tasks/` folder. The tracker line says where this repo tracks work. A line that says none is an answer too: the repo tracks work nowhere, and the checklist in the task spec is the tracker.
+Where the project map names a place, use that place wherever this skill reads or writes the glossary, a decision record, a task spec, a feature spec, or a ticket, and create it there when it does not exist yet. The specs line names one folder. Feature specs go in it. Task specs go beside the task specs it already holds, or in its `tasks/` folder when it holds none, as the task spec section describes. The tracker line says where this repo tracks work. A line that says none is an answer too: the repo tracks work nowhere, and the checklist in the task spec is the tracker.
 
 The default places and the rules for a repo's own place, below, apply only to a place the project map has no line for, and to a repo with no project map.
 
@@ -120,7 +120,7 @@ Under "Tickets", list the tickets in build order and give each its number, a tit
 
 Under "Decisions made", put `[record]` in front of each decision that is hard to reverse, surprising without context, and a real trade-off between workable alternatives. Confirming the summary also approves writing those as decision records.
 
-Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date. Say that it supersedes the record when the earlier decision no longer holds, and that it amends the record when the earlier decision holds with a change.
+Compare the settled decisions with the decision records the repo already has, leaving out a record that a later one has superseded. When a decision contradicts a record, mark it `[record]` whether or not it meets that bar, and name each record it contradicts by its title and date, or by its number where the records are numbered. Say that it supersedes the record when the earlier decision no longer holds, and that it amends the record when the earlier decision holds with a change.
 
 Under "Terms", list each term that was settled, with its meaning and the words to avoid. When the repo has no glossary yet, propose creating one there, by default at `/_meta/glossary.md`: confirming the summary approves it.
 
@@ -133,7 +133,7 @@ When the user told you to proceed without questions, send the scope summary with
 Once the scope summary is confirmed, write these records before any other file changes:
 
 - **Terms.** Add each term listed under Terms to the glossary, or correct its entry: the term, its meaning in this project, and the words to avoid for it. The default place is `/_meta/glossary.md`; use the repo's own glossary if it keeps one elsewhere.
-- **Decisions.** Write each decision marked `[record]` to the decision records: the date, the decision, the alternatives considered, and why this one won. A record that supersedes or amends an earlier one says so and names it. Add a dated line to the earlier record that names the new one and says whether the new one supersedes or amends it. The earlier record keeps its text. The default place is `/_meta/architecture-decisions.md`; use the repo's own place if it keeps decision records elsewhere. A correction the build forces on a record is smaller and gets no record of its own: add a dated line to the entry that says what changed and why, and keep its text. When the build shows that a recorded decision no longer holds at all, that is a new decision: put it to the user, and write it as a record that supersedes the old one.
+- **Decisions.** Write each decision marked `[record]` to the decision records: the date, the decision, the alternatives considered, and why this one won. A record that supersedes or amends an earlier one says so and names it. Add a dated line to the earlier record that names the new one and says whether the new one supersedes or amends it. The earlier record keeps its text. The default place is `/_meta/architecture-decisions.md`; use the repo's own place if it keeps decision records elsewhere. Where the repo keeps one file for each decision, write the record as a new file: take the next number and the naming from the files already there, and start at `0001-<slug>.md` where the folder is still empty. Say that it supersedes or amends another record, and mark that record, the way those files already do. A correction the build forces on a record is smaller and gets no record of its own: add a dated line to the entry that says what changed and why, and keep its text. When the build shows that a recorded decision no longer holds at all, that is a new decision: put it to the user, and write it as a record that supersedes the old one.
 - **The task spec.** Write it when the task needs one, as the next section describes.
 
 No feature spec is written now. Feature specs are written ticket by ticket, as the Feature specs section describes.
@@ -147,7 +147,11 @@ Write a task spec when either is true:
 
 A one-ticket task with no marked decision needs no task spec. Record its confirmed summary where the repo already tracks work, such as an issue or a pull request. When the repo tracks work nowhere, the summary in the conversation is the record.
 
-Put the task spec where the repo already keeps task specs or documents of that kind. When it has no such place, use `/_meta/specs/tasks/<date>-<slug>.md`, with the date as `YYYY-MM-DD`. The task spec is the confirmed scope summary as one file, with a status and one section per field. Under `## Stories`, lay the stories out as a feature spec does: a heading for each role, a heading for each story, the story's sentence, and its scenarios in a `gherkin` block.
+Put the task spec beside the task specs the repo already keeps, and name it as they are named: look at them before you write, and follow their numbering, their layout, such as a folder for each, and their file name. When they are named in more than one way, follow the most recent.
+
+A document already there counts as a task spec when it records one piece of work: it is numbered or dated, or carries a status such as done. A document that says how a part of the product works today is a feature spec. When you cannot tell which the documents are, ask the user.
+
+The specs folder is the one the project map names. With no line for it, it is the folder where the repo already keeps such documents, and `/_meta/specs/` when it keeps none. Where the specs folder holds no task spec yet, use its `tasks/` folder and the name `<date>-<slug>.md`, with the date as `YYYY-MM-DD`. In a repo with no specs folder, that is `/_meta/specs/tasks/<date>-<slug>.md`. The task spec is the confirmed scope summary as one file, with a status and one section per field. Under `## Stories`, lay the stories out as a feature spec does: a heading for each role, a heading for each story, the story's sentence, and its scenarios in a `gherkin` block.
 
 ```text
 # Task spec: <title>
