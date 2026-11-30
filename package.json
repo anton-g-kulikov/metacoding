@@ -1,7 +1,7 @@
 {
   "name": "metacoding",
-  "version": "2.0.1",
-  "description": "Cross-agent workflow skill for modern coding agents with gated planning, testing, verification, and handoff defaults",
+  "version": "3.0.0",
+  "description": "Workflow skills for coding agents: shape a task with the user, build it test-first, review it, and close it one ticket at a time.",
   "main": "lib/cli.js",
   "types": "lib/cli.d.ts",
   "bin": {
