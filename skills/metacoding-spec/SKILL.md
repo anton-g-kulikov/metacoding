@@ -73,6 +73,10 @@ Then slice the solution into tickets. A ticket is one piece that can be built, v
 - Split a ticket that would deliver more than five scenarios, unless a piece could not be finished and checked by itself.
 - Say what blocks each ticket: the tickets that must be done before it can start, or none. Do not name a ticket only because it comes earlier.
 - Order the tickets so that each comes after the tickets that block it.
+- Give each ticket a number no other ticket in the repo has, written like `T-12`: the letter T, a hyphen, and a count. A new ticket's count is one above the highest among the `T-` numbers in the repo's task specs, whether those task specs are in progress or done. The first is `T-1`: tickets that older task specs number another way do not count.
+- Wherever one ticket names another, such as under "Blocked by", it uses that number.
+- Where the repo's tracker numbers its own items, such as issues, a ticket takes the tracker's number once it is created there, and gets no `T-` number. Until then, the scope summary names it by its title. Once the tickets exist, the task spec names each by the tracker's number.
+- A ticket has a number only where it is recorded, in a task spec or a tracker. A one-ticket task that gets neither has none.
 
 A wide refactor is the exception to vertical slices. It is one mechanical change, such as renaming a shared symbol, that breaks many callers at once. No part of it can be committed alone with the repo's tests and build still passing. Slice it in three stages:
 
@@ -107,7 +111,7 @@ Under "Stories", give the stories as the Stories section describes. A task witho
 
 Under "Test seams", name the seam for each story, as the Test seams section describes.
 
-Under "Tickets", number the tickets in build order and give each a title, the IDs of the scenarios it delivers, and the tickets that block it, or "none". A ticket that delivers no scenario, as every ticket of a task without stories, gives its success criteria and its test intent where the scenario IDs are. For a one-ticket task, give the title alone: the fields above already describe it.
+Under "Tickets", list the tickets in build order and give each its number, a title, the IDs of the scenarios it delivers, and the numbers of the tickets that block it, or "none". The Solution and tickets section says how a ticket is numbered, and when the summary names one by its title instead. A ticket that delivers no scenario, as every ticket of a task without stories, gives its success criteria and its test intent where the scenario IDs are. For a one-ticket task, give the title alone: the fields above already describe it. Give its number too when the task gets a task spec.
 
 Under "Decisions made", put `[record]` in front of each decision that is hard to reverse, surprising without context, and a real trade-off between workable alternatives. Confirming the summary also approves writing those as decision records.
 
@@ -163,12 +167,12 @@ Put the task spec where the repo already keeps task specs or documents of that k
 
 ## Tickets
 
-- [ ] 1. <title>
+- [ ] T-<n>. <title>
   - Delivers:
   - Blocked by:
 ```
 
-A one-ticket task spec lists its ticket by title alone.
+A one-ticket task spec lists its ticket by number and title alone.
 
 The task spec of a task without stories has `## Success criteria` and `## Test intent` where `## Stories` is, and each of its tickets gives its success criteria and test intent where "Delivers" is.
 

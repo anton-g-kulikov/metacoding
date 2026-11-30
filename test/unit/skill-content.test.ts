@@ -436,7 +436,7 @@ describe('installed skill content: solution and tickets', () => {
     );
 
     expect(spec).toContain('## The scope summary');
-    expect(summarySection).toContain('number the tickets in build order');
+    expect(summarySection).toContain('list the tickets in build order');
     expect(summarySection).toContain('a title, the IDs of the scenarios it delivers');
     expect(summarySection).toContain(
       'A ticket that delivers no scenario, as every ticket of a task without stories, gives its success criteria and its test intent where the scenario IDs are.'
@@ -514,8 +514,8 @@ describe('installed skill content: the task spec', () => {
     ]) {
       expect(format).toContain(`\n${heading}\n`);
     }
-    expect(format).toContain('- [ ] 1. <title>\n  - Delivers:');
-    expect(section).toContain('A one-ticket task spec lists its ticket by title alone.');
+    expect(format).toContain('- [ ] T-<n>. <title>\n  - Delivers:');
+    expect(section).toContain('A one-ticket task spec lists its ticket by number and title alone.');
   });
 
   test("tickets go to the repo's tracker when it keeps one current, otherwise the task spec is the tracker", async () => {
@@ -2590,9 +2590,9 @@ describe('installed skill content: stories in the scope summary', () => {
       'Give each ticket the scenarios it delivers.'
     );
     expect(summarySectionOf(spec)).toContain(
-      'give each a title, the IDs of the scenarios it delivers'
+      'a title, the IDs of the scenarios it delivers'
     );
-    expect(specFormatOf(spec)).toContain('- [ ] 1. <title>\n  - Delivers:');
+    expect(specFormatOf(spec)).toContain('- [ ] T-<n>. <title>\n  - Delivers:');
   });
 
   test('SPEC-2: the workflow rules and the task entry template name the stories', async () => {
@@ -3169,11 +3169,11 @@ describe('installed skill content: ticket rules', () => {
     expect(
       sectionOf(spec, '## The scope summary', '## Records written on confirmation')
     ).toContain(
-      'give each a title, the IDs of the scenarios it delivers, and the tickets that block it, or "none"'
+      'the IDs of the scenarios it delivers, and the numbers of the tickets that block it, or "none"'
     );
     expect(
       codeBlock(sectionOf(spec, '## The task spec', '## Feature specs'), '```text\n# Task spec:')
-    ).toContain('- [ ] 1. <title>\n  - Delivers:\n  - Blocked by:');
+    ).toContain('  - Delivers:\n  - Blocked by:');
   });
 
   test('SPEC-12: the tickets are listed so that each comes after the tickets that block it', async () => {
@@ -3181,6 +3181,75 @@ describe('installed skill content: ticket rules', () => {
 
     expect(ticketsOf(read('metacoding-spec/SKILL.md'))).toContain(
       '- Order the tickets so that each comes after the tickets that block it.'
+    );
+  });
+
+  test('SPEC-20: each ticket has a number no other ticket in the repo has', async () => {
+    const { read } = await installFor('codex');
+    const tickets = ticketsOf(read('metacoding-spec/SKILL.md'));
+
+    expect(tickets).toContain(
+      '- Give each ticket a number no other ticket in the repo has, written like `T-12`: the letter T, a hyphen, and a count.'
+    );
+    expect(tickets).toContain(
+      "A new ticket's count is one above the highest among the `T-` numbers in the repo's task specs, whether those task specs are in progress or done."
+    );
+  });
+
+  test('SPEC-20: the series starts at T-1 whatever older task specs did', async () => {
+    const { read } = await installFor('codex');
+
+    expect(ticketsOf(read('metacoding-spec/SKILL.md'))).toContain(
+      'The first is `T-1`: tickets that older task specs number another way do not count.'
+    );
+  });
+
+  test('SPEC-20: one ticket names another by its number', async () => {
+    const { read } = await installFor('codex');
+
+    expect(ticketsOf(read('metacoding-spec/SKILL.md'))).toContain(
+      '- Wherever one ticket names another, such as under "Blocked by", it uses that number.'
+    );
+  });
+
+  test('SPEC-20: the scope summary and the task spec show each ticket with its number', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+    const summary = sectionOf(spec, '## The scope summary', '## Records written on confirmation');
+
+    expect(summary).toContain('list the tickets in build order and give each its number, a title');
+    expect(summary).toContain(
+      'The Solution and tickets section says how a ticket is numbered, and when the summary names one by its title instead.'
+    );
+    expect(
+      codeBlock(sectionOf(spec, '## The task spec', '## Feature specs'), '```text\n# Task spec:')
+    ).toContain('- [ ] T-<n>. <title>\n');
+  });
+
+  test("SPEC-20: a ticket in a tracker that numbers its own items takes the tracker's number", async () => {
+    const { read } = await installFor('codex');
+    const tickets = ticketsOf(read('metacoding-spec/SKILL.md'));
+
+    expect(tickets).toContain(
+      "- Where the repo's tracker numbers its own items, such as issues, a ticket takes the tracker's number once it is created there, and gets no `T-` number. Until then, the scope summary names it by its title."
+    );
+    expect(tickets).toContain(
+      "Once the tickets exist, the task spec names each by the tracker's number."
+    );
+  });
+
+  test('SPEC-20: a ticket has a number only where it is recorded', async () => {
+    const { read } = await installFor('codex');
+    const spec = read('metacoding-spec/SKILL.md');
+
+    expect(ticketsOf(spec)).toContain(
+      '- A ticket has a number only where it is recorded, in a task spec or a tracker. A one-ticket task that gets neither has none.'
+    );
+    expect(
+      sectionOf(spec, '## The scope summary', '## Records written on confirmation')
+    ).toContain('Give its number too when the task gets a task spec.');
+    expect(sectionOf(spec, '## The task spec', '## Feature specs')).toContain(
+      'A one-ticket task spec lists its ticket by number and title alone.'
     );
   });
 

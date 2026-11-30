@@ -165,7 +165,7 @@ Supersede and amend, as defined in [glossary.md](../../glossary.md).
 
 ## Tickets
 
-- [ ] **T-1. Unique ticket numbers**
+- [x] **T-1. Unique ticket numbers**
   - Delivers: SPEC-20
   - Blocked by: none
 - [ ] **T-2. A problem statement in the scope summary**
