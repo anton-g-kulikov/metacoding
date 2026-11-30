@@ -35,3 +35,7 @@
 **Developer** (role): the person who gives a coding agent a task and answers its questions. The skills call this person "the user".
 
 **CLI user** (role): the person who runs `metacoding init` or `metacoding update`.
+
+**Supersede**: a later decision record replaces an earlier one, which no longer holds. Avoid: override, replace.
+
+**Amend**: an earlier decision record still holds, with a stated change. Avoid: update, edit.
