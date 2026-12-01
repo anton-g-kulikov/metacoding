@@ -107,6 +107,7 @@ Scenario: INSTALL-7 removes .claude/agents when the migration empties it
 - The prompt itself is unchanged.
 - Added on 2026-12-01, in the review of T-7: a record that is JSON but does not map each path to a fingerprint, such as `{"files": []}`, counts as one that cannot be read.
 - Added on 2026-12-01, in the review of T-8: a `.claude/agents/` that holds only a `.DS_Store` counts as emptied and is removed; one that holds a folder of the user's is kept. The migration message names the folder when it is removed.
+- Added on 2026-12-01, after the retro: INSTALL-6's "any other file that differs from the new version" leaves out `references/project-context.md`, which a 2.x install filled in itself and which is rebuilt without a question, as INSTALL-4 says.
 
 ## Terms
 

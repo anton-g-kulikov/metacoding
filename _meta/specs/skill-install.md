@@ -69,6 +69,7 @@ Scenario: INSTALL-6 treats an install with no readable record as a 2.x install
   Given an install whose record is missing or cannot be read
   When I run metacoding update
   Then a file that matches what 2.x shipped is replaced without a question
+  And references/project-context.md is rebuilt with my init answers
   And any other file that differs from the new version is reported as locally edited
 ```
 
