@@ -39,3 +39,7 @@
 **Supersede**: a later decision record replaces an earlier one, which no longer holds. Avoid: override, replace.
 
 **Amend**: an earlier decision record still holds, with a stated change. Avoid: update, edit.
+
+**Install record**: the file in which `metacoding init` and `metacoding update` record a fingerprint of each file they wrote for one agent. `update` reads it to tell a local edit from a file a release changed. Avoid: manifest, lockfile.
+
+**Local edit**: an installed file whose content matches neither the new version nor what metacoding last installed there. Avoid: conflict, which is the CLI's word in its prompt.

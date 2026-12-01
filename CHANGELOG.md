@@ -52,7 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `metacoding init` and `metacoding update` install and sync every packaged skill; `update` adds the skills an existing install lacks
 - The `.gitignore` section now uses `metacoding-*/` patterns per agent so it covers every skill
 - **Claude Code now installs as a skill** at `.claude/skills/metacoding-workflow/` instead of a subagent at `.claude/agents/metacoding-workflow.md` with a support bundle in `.claude/metacoding-workflow/`. A subagent cannot question the user directly, which blocked the scope interview
-- `metacoding update` migrates the old Claude Code layout: it backs up the subagent files, installs the skill, removes the old files, and adds the new path to an existing metacoding `.gitignore` section
+- `metacoding update` migrates the old Claude Code layout: it backs up the subagent files, installs the skill, removes the old files and `.claude/agents/` when nothing else is left in it, and adds the new path to an existing metacoding `.gitignore` section
 - `metacoding update --dry-run` fails with a migration hint when only the old Claude Code layout is present
 - `metacoding init` and `metacoding update` fill in exclusion patterns that an existing metacoding `.gitignore` section lacks
 - The workflow now waits for the user to confirm the scope summary before any file changes, instead of confirming only broad or risky changes
@@ -81,6 +81,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `metacoding update` keeps the project name, description, tech stack and project type entered at `init`. It used to rebuild `project-context.md` from detected defaults, which replaced those answers and reported the file as locally edited on every update
 - `metacoding update` no longer reports an untouched `node` install as locally edited; `init` and `update` disagreed about its default build tool
+- `metacoding update` asks only about files you edited. It used to treat every installed file that a release had changed as locally edited, ask how to handle it, and with the default answer leave a `user.*` copy of the old file beside the new one. `init` and `update` now keep an install record, `.metacoding-install.json` in each agent's `metacoding-workflow` folder, with a fingerprint of every file they wrote. A 2.x install, which has no record, is compared with the files 2.x shipped, so its first upgrade asks only about files you edited
 
 ## [2.0.1] - 2026-03-28
 

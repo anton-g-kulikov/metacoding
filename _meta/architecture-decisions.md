@@ -137,3 +137,15 @@
 - Give the project map two lines, one for task specs and one for feature specs.
 
 **Why.** A repo that already keeps specs as numbered folders, such as `docs/specs/0007-<slug>/spec.md`, would have got dated files in a new `tasks/` folder beside them: a second scheme, started by the tool. The files already there are the source of truth for the pattern, so a copy in the project map could only go stale, and a second line would change the map's format for every repo that has one. The cost is that the skill has to look at the folder before it writes, and that two repos end up with differently named task specs.
+
+## 2026-12-01: Local edits are judged against an install record
+
+**Decision.** `metacoding init` and `metacoding update` write an install record for each agent, at `<skills folder>/metacoding-workflow/.metacoding-install.json`, with a fingerprint of every file they wrote there. `update` counts an installed file as a local edit only when it matches neither the new packaged version nor its fingerprint in the record. An install with no readable record is judged against the fingerprints of the files 2.x shipped, which the package carries, and its `references/project-context.md` is rebuilt without a question. The record holds no init answers: those stay in `project-context.md`, as "Update reads the init answers back from project-context.md" (2026-11-27) decided.
+
+**Alternatives.**
+
+- Compare each installed file with the new version alone. This was the behavior until this decision.
+- Carry the fingerprints of every file each past release shipped, with no record in the project.
+- Keep the record in `.metacoding/`, next to the project map.
+
+**Why.** Compared with the new version alone, every file a release changed looked edited, so an untouched 2.x install reported 15 local edits on its first upgrade, and every later release would have done the same. A list of past releases' fingerprints would need a new step at every release, and it cannot cover `project-context.md`, whose content depends on the init answers; a record written at install covers both with no release step. Inside the `metacoding-workflow` folder, git treats the record as the repo treats the installed skills, where `.metacoding/` is committed with the project map. The cost is one more file in each install, and fingerprints for 2.x that stay in the package for as long as 2.x installs are upgraded.

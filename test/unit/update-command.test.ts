@@ -1,8 +1,10 @@
+import * as crypto from 'crypto';
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import inquirer from 'inquirer';
 import { InitCommand } from '../../src/commands/init';
 import { UpdateCommand } from '../../src/commands/update';
+import { SkillManager } from '../../src/services/skill-manager';
 import { AgentVendor } from '../../src/types';
 import { createTempWorkspace } from './test-utils';
 
@@ -829,5 +831,290 @@ describe('UpdateCommand', () => {
     expect(context).toContain('- Description: Online shop backend\n');
     expect(context).toContain('- Project type: python\n');
     expect(context).toContain('- Tech stack: Go, Postgres\n');
+  });
+
+  const rulesPath = 'metacoding-workflow/references/workflow-rules.md';
+
+  async function userFilesIn(directory: string): Promise<string[]> {
+    const found: string[] = [];
+    for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) {
+        found.push(...(await userFilesIn(full)));
+      } else if (entry.name.startsWith('user.')) {
+        found.push(full);
+      }
+    }
+    return found;
+  }
+
+  // The files update named as local edits, from the lines it logs before asking.
+  function namedEdits(logSpy: jest.SpyInstance): string[] {
+    return logSpy.mock.calls
+      .map(([message]) => String(message))
+      .filter((message) => message.startsWith('Conflict in: '));
+  }
+
+  describe('a newer release', () => {
+
+    const original = SkillManager.prototype.generateInstallationFiles;
+
+    // Stands for a newer package: the workflow rules have changed since init.
+    // A later call stands for the release after that.
+    function releaseChangedRules(rules = 'rules from a newer release\n'): void {
+      jest
+        .spyOn(SkillManager.prototype, 'generateInstallationFiles')
+        .mockImplementation(async function (this: SkillManager, config) {
+          const files = await original.call(this, config);
+          return files.map((file) =>
+            file.path.endsWith(path.normalize(rulesPath))
+              ? { ...file, content: rules }
+              : file
+          );
+        });
+    }
+
+    test.each(vendorSkillsDirs)(
+      'init writes a %s install record with a fingerprint of every file it wrote',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-record-${vendor}`);
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', vendor, force: true });
+
+        const record = await fs.readJson(
+          path.join(skillsDir, 'metacoding-workflow/.metacoding-install.json')
+        );
+        const installed = (await new SkillManager().getInstalledFiles(vendor)).filter(
+          (file) => !file.endsWith('.metacoding-install.json')
+        );
+
+        expect(Object.keys(record.files).sort()).toEqual(
+          installed.map((file) => path.relative(skillsDir, file).split(path.sep).join('/')).sort()
+        );
+        for (const file of installed) {
+          const key = path.relative(skillsDir, file).split(path.sep).join('/');
+          const content = await fs.readFile(file, 'utf8');
+          expect(record.files[key]).toBe(
+            crypto.createHash('sha256').update(content).digest('hex')
+          );
+        }
+      }
+    );
+
+    test.each(vendorSkillsDirs)(
+      'INSTALL-2: replaces an untouched %s file that a release changed, without a question',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-release-untouched-${vendor}`);
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', vendor, force: true });
+
+        releaseChangedRules();
+        const promptSpy = jest.spyOn(inquirer, 'prompt');
+        await new UpdateCommand().execute({});
+
+        expect(promptSpy).not.toHaveBeenCalled();
+        expect(await fs.readFile(path.join(skillsDir, rulesPath), 'utf8')).toBe(
+          'rules from a newer release\n'
+        );
+        expect(await userFilesIn(skillsDir)).toEqual([]);
+      }
+    );
+
+    test.each(vendorSkillsDirs)(
+      'INSTALL-3: still asks about a %s file the user edited',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-release-edited-${vendor}`);
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', vendor, force: true });
+        await fs.writeFile(path.join(skillsDir, rulesPath), 'my own rules\n', 'utf8');
+
+        releaseChangedRules();
+        const logSpy = jest.spyOn(console, 'log');
+        const promptSpy = jest
+          .spyOn(inquirer, 'prompt')
+          .mockResolvedValueOnce({ globalChoice: 'replace' } as never);
+        await new UpdateCommand().execute({});
+
+        expect(promptSpy).toHaveBeenCalledTimes(1);
+        expect(namedEdits(logSpy)).toEqual([`Conflict in: ${path.join(skillsDir, rulesPath)}`]);
+      }
+    );
+
+    test('the install record is rewritten by update, so the next release asks nothing either', async () => {
+      const workspace = await createTempWorkspace('metacoding-release-twice');
+      process.chdir(workspace);
+      await new InitCommand().execute({ template: 'general', force: true });
+
+      const promptSpy = jest.spyOn(inquirer, 'prompt');
+      releaseChangedRules('rules from release B\n');
+      await new UpdateCommand().execute({});
+
+      releaseChangedRules('rules from release C\n');
+      await new UpdateCommand().execute({});
+
+      expect(promptSpy).not.toHaveBeenCalled();
+      expect(await fs.readFile(path.join('.codex/skills', rulesPath), 'utf8')).toBe(
+        'rules from release C\n'
+      );
+    });
+
+    test('a file the user chose to skip is asked about again on the next update', async () => {
+      const workspace = await createTempWorkspace('metacoding-release-skipped');
+      process.chdir(workspace);
+      await new InitCommand().execute({ template: 'general', force: true });
+      await fs.writeFile(path.join('.codex/skills', rulesPath), 'my own rules\n', 'utf8');
+
+      releaseChangedRules();
+      const promptSpy = jest
+        .spyOn(inquirer, 'prompt')
+        .mockResolvedValueOnce({ globalChoice: 'individual' } as never)
+        .mockResolvedValueOnce({ choice: 'skip' } as never);
+      await new UpdateCommand().execute({});
+      expect(promptSpy).toHaveBeenCalledTimes(2);
+
+      promptSpy.mockResolvedValueOnce({ globalChoice: 'replace' } as never);
+      await new UpdateCommand().execute({});
+
+      expect(promptSpy).toHaveBeenCalledTimes(3);
+    });
+  });
+
+  describe('a 2.x install', () => {
+    const fixtures = path.join(__dirname, '../fixtures/v2-install');
+    const packagedWorkflow = path.join(__dirname, '../../skills/metacoding-workflow');
+
+    // Lays out the files 2.0.1 installed for an agent, untouched.
+    async function placeV2Install(vendor: AgentVendor): Promise<void> {
+      if (vendor === 'claude-code') {
+        await fs.copy(path.join(fixtures, 'metacoding-workflow'), '.claude/metacoding-workflow');
+        await fs.remove('.claude/metacoding-workflow/agents');
+        await fs.outputFile('.claude/agents/metacoding-workflow.md', 'legacy agent', 'utf8');
+        return;
+      }
+      const skillsDir = vendor === 'codex' ? '.codex/skills' : '.agents/skills';
+      await fs.copy(fixtures, skillsDir);
+      if (vendor !== 'codex') {
+        await fs.remove(path.join(skillsDir, 'metacoding-workflow/agents'));
+      }
+    }
+
+    test.each(vendorSkillsDirs)(
+      'INSTALL-4: upgrades an untouched 2.x %s install without a question',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-v2-untouched-${vendor}`);
+        process.chdir(workspace);
+        await placeV2Install(vendor);
+
+        const promptSpy = jest.spyOn(inquirer, 'prompt');
+        await new UpdateCommand().execute({});
+
+        expect(promptSpy).not.toHaveBeenCalled();
+        for (const file of ['SKILL.md', 'references/workflow-rules.md']) {
+          expect(
+            await fs.readFile(path.join(skillsDir, 'metacoding-workflow', file), 'utf8')
+          ).toBe(await fs.readFile(path.join(packagedWorkflow, file), 'utf8'));
+        }
+        const context = await fs.readFile(
+          path.join(skillsDir, 'metacoding-workflow/references/project-context.md'),
+          'utf8'
+        );
+        expect(context).toContain('- Project name: upgrade\n');
+        expect(context).toContain('- Project type: typescript\n');
+        expect(context).not.toContain('Recommended References');
+        expect(await userFilesIn(skillsDir)).toEqual([]);
+      }
+    );
+
+    test('INSTALL-5: asks only about the file the user edited in a 2.x install', async () => {
+      const workspace = await createTempWorkspace('metacoding-v2-edited');
+      process.chdir(workspace);
+      await placeV2Install('codex');
+      await fs.writeFile(path.join('.codex/skills', rulesPath), 'my own rules\n', 'utf8');
+
+      const logSpy = jest.spyOn(console, 'log');
+      const promptSpy = jest
+        .spyOn(inquirer, 'prompt')
+        .mockResolvedValueOnce({ globalChoice: 'replace' } as never);
+      await new UpdateCommand().execute({});
+
+      expect(promptSpy).toHaveBeenCalledTimes(1);
+      expect(namedEdits(logSpy)).toEqual([
+        `Conflict in: ${path.join('.codex/skills', rulesPath)}`,
+      ]);
+    });
+
+    test.each(['missing', 'not JSON', 'of the wrong shape'])(
+      'INSTALL-6: treats an install whose record is %s as a 2.x install',
+      async (state) => {
+        const workspace = await createTempWorkspace(
+          `metacoding-v2-record-${state.replace(/ /g, '-')}`
+        );
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', force: true });
+
+        const recordFile = '.codex/skills/metacoding-workflow/.metacoding-install.json';
+        if (state === 'missing') {
+          await fs.remove(recordFile);
+        } else if (state === 'not JSON') {
+          await fs.writeFile(recordFile, 'not json', 'utf8');
+        } else {
+          await fs.writeJson(recordFile, { files: [] });
+        }
+        await fs.copy(path.join(fixtures, rulesPath), path.join('.codex/skills', rulesPath));
+        const editedFile = '.codex/skills/metacoding-tdd/SKILL.md';
+        await fs.writeFile(editedFile, 'my own tdd skill\n', 'utf8');
+
+        const logSpy = jest.spyOn(console, 'log');
+        const promptSpy = jest
+          .spyOn(inquirer, 'prompt')
+          .mockResolvedValueOnce({ globalChoice: 'replace' } as never);
+        await new UpdateCommand().execute({});
+
+        expect(promptSpy).toHaveBeenCalledTimes(1);
+        expect(namedEdits(logSpy)).toEqual([`Conflict in: ${path.normalize(editedFile)}`]);
+        expect(await fs.readFile(path.join('.codex/skills', rulesPath), 'utf8')).toBe(
+          await fs.readFile(path.join(packagedWorkflow, 'references/workflow-rules.md'), 'utf8')
+        );
+      }
+    );
+
+    test.each([
+      ['removes .claude/agents when the migration empties it', [], false],
+      ['removes .claude/agents when only .DS_Store is left in it', ['.DS_Store'], false],
+      ['keeps .claude/agents when it holds another agent', ['reviewer.md'], true],
+      ['keeps .claude/agents when it holds a folder of the user', ['drafts/'], true],
+    ] as const)('INSTALL-7: %s', async (_title, otherEntries, kept) => {
+      const workspace = await createTempWorkspace('metacoding-claude-agents');
+      process.chdir(workspace);
+      await placeV2Install('claude-code');
+      for (const entry of otherEntries) {
+        const entryPath = path.join('.claude/agents', entry);
+        if (entry.endsWith('/')) {
+          await fs.ensureDir(entryPath);
+        } else {
+          await fs.outputFile(entryPath, 'not metacoding', 'utf8');
+        }
+      }
+
+      const logSpy = jest.spyOn(console, 'log');
+      await new UpdateCommand().execute({});
+
+      expect(await fs.pathExists('.claude/agents/metacoding-workflow.md')).toBe(false);
+      expect(await fs.pathExists('.claude/agents')).toBe(kept);
+      // update logs "Migrated Claude Code ... (removed <path>, <path>)."
+      const migration =
+        logSpy.mock.calls
+          .map(([message]) => String(message))
+          .find((message) => message.includes('Migrated Claude Code')) ?? '';
+      const removedPaths = migration
+        .slice(migration.indexOf('(removed ') + '(removed '.length, -'.)'.length)
+        .split(', ');
+      expect(removedPaths.includes(path.join('.claude', 'agents'))).toBe(!kept);
+      for (const entry of otherEntries.filter((name) => kept && !name.endsWith('/'))) {
+        expect(await fs.readFile(path.join('.claude/agents', entry), 'utf8')).toBe(
+          'not metacoding'
+        );
+      }
+    });
   });
 });

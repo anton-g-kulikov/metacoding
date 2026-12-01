@@ -91,10 +91,14 @@ export class UpdateCommand {
       const conflictSpinner = ora(
         `Checking for local ${vendor} skill edits...`
       ).start();
+      const record = await this.skillManager.loadInstallRecord(vendor);
       const conflicts = await this.conflictService.detectConflicts(
         packagedFiles,
-        existingFiles
+        existingFiles,
+        record
       );
+      // Local edits that the user's answer replaced with the new content.
+      let resolvedFiles: string[] = [];
 
       if (conflicts.length === 0) {
         conflictSpinner.succeed(`No local ${vendor} skill conflicts detected`);
@@ -110,24 +114,32 @@ export class UpdateCommand {
         } else {
           const resolutions =
             await this.conflictService.getConflictResolution(conflicts);
-          await this.conflictService.applyResolutions(conflicts, resolutions);
+          const applied = await this.conflictService.applyResolutions(
+            conflicts,
+            resolutions
+          );
+          resolvedFiles = applied.updatedFiles;
         }
       }
 
       const writeSpinner = ora(`Syncing packaged ${vendor} skill files...`).start();
       let vendorFilesUpdated = 0;
+      const written = packagedFiles.filter((file) => resolvedFiles.includes(file.path));
 
       for (const file of packagedFiles) {
         const conflicted = conflicts.some((conflict) => conflict.filePath === file.path);
         if (!conflicted || options.force) {
           await fs.ensureDir(path.dirname(file.path));
           await fs.writeFile(file.path, file.content, 'utf8');
+          written.push(file);
           filesUpdated++;
           vendorFilesUpdated++;
         }
       }
 
       writeSpinner.succeed(`Updated ${vendor} skill files (${vendorFilesUpdated} files)`);
+
+      await record.withFiles(packagedFiles, written).write();
 
       await this.cleanUpRetiredFiles(vendor, options);
 
