@@ -3,6 +3,7 @@ import * as fs from 'fs-extra';
 import inquirer from 'inquirer';
 import { UpdateConflict, ConflictResolution } from '../types';
 import { BackupService } from './backup';
+import { InstallRecord } from './install-record';
 
 /**
  * Service for detecting and resolving conflicts during updates
@@ -15,11 +16,14 @@ export class ConflictResolutionService {
   }
 
   /**
-   * Detect conflicts between existing files and template files
+   * Find the local edits: installed files that differ from the new template
+   * and from what the install record says metacoding last wrote there.
+   * Without a record, every file that differs from the template counts.
    */
   async detectConflicts(
     templateFiles: Array<{ path: string; content: string }>,
-    existingFiles: string[]
+    existingFiles: string[],
+    record?: InstallRecord
   ): Promise<UpdateConflict[]> {
     const conflicts: UpdateConflict[] = [];
 
@@ -34,6 +38,9 @@ export class ConflictResolutionService {
 
         if (hasChanges) {
           const userContent = await fs.readFile(filePath, 'utf8');
+          if (record?.wrote(filePath, userContent)) {
+            continue;
+          }
           conflicts.push({
             filePath,
             templateContent: templateFile.content,

@@ -92,7 +92,7 @@ export class BackupService {
   }
 
   /**
-   * Check if a file has been modified compared to original content
+   * Check whether a file's content differs from the given content
    */
   async hasFileChanged(
     filePath: string,

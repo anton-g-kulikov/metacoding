@@ -1,6 +1,7 @@
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import { AgentVendor, InstalledProjectContext, ProjectConfig } from '../types';
+import { INSTALL_RECORD_FILE, InstallRecord } from './install-record';
 
 /**
  * The orchestrator skill, and the entrypoint that marks a vendor install.
@@ -241,7 +242,18 @@ export class SkillManager {
       await fs.writeFile(file.path, file.content, 'utf8');
     }
 
+    const record = await this.loadInstallRecord(config.vendor);
+    await record.withFiles(files, files).write();
+
     return files.map((file) => file.path);
+  }
+
+  /** The install record of a vendor install; empty when it has none that can be read. */
+  async loadInstallRecord(vendor: AgentVendor): Promise<InstallRecord> {
+    return InstallRecord.load(
+      path.join(this.getInstallDirectory(vendor), INSTALL_RECORD_FILE),
+      this.vendorDefinitions[vendor].skillsDir
+    );
   }
 
   async generateInstallationFiles(

@@ -118,7 +118,7 @@ Install record and local edit, as defined in [glossary.md](../../glossary.md).
 
 ## Tickets
 
-- [ ] **T-6. Judge local edits against an install record**
+- [x] **T-6. Judge local edits against an install record**
   - Delivers: INSTALL-2, INSTALL-3
   - Blocked by: none
 - [ ] **T-7. Upgrade a 2.x install without false edits**

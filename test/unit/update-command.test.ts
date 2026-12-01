@@ -1,8 +1,10 @@
+import * as crypto from 'crypto';
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import inquirer from 'inquirer';
 import { InitCommand } from '../../src/commands/init';
 import { UpdateCommand } from '../../src/commands/update';
+import { SkillManager } from '../../src/services/skill-manager';
 import { AgentVendor } from '../../src/types';
 import { createTempWorkspace } from './test-utils';
 
@@ -829,5 +831,153 @@ describe('UpdateCommand', () => {
     expect(context).toContain('- Description: Online shop backend\n');
     expect(context).toContain('- Project type: python\n');
     expect(context).toContain('- Tech stack: Go, Postgres\n');
+  });
+
+  describe('a newer release', () => {
+    const rulesPath = 'metacoding-workflow/references/workflow-rules.md';
+
+    const original = SkillManager.prototype.generateInstallationFiles;
+
+    // Stands for a newer package: the workflow rules have changed since init.
+    // A later call stands for the release after that.
+    function releaseChangedRules(rules = 'rules from a newer release\n'): void {
+      jest
+        .spyOn(SkillManager.prototype, 'generateInstallationFiles')
+        .mockImplementation(async function (this: SkillManager, config) {
+          const files = await original.call(this, config);
+          return files.map((file) =>
+            file.path.endsWith(path.normalize(rulesPath))
+              ? { ...file, content: rules }
+              : file
+          );
+        });
+    }
+
+    // A question would wait for input; fail the test instead of hanging.
+    function failOnPrompt(): jest.SpyInstance {
+      return jest
+        .spyOn(inquirer, 'prompt')
+        .mockRejectedValue(new Error('update asked a question') as never);
+    }
+
+    async function userFilesIn(directory: string): Promise<string[]> {
+      const found: string[] = [];
+      for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+        const full = path.join(directory, entry.name);
+        if (entry.isDirectory()) {
+          found.push(...(await userFilesIn(full)));
+        } else if (entry.name.startsWith('user.')) {
+          found.push(full);
+        }
+      }
+      return found;
+    }
+
+    test.each(vendorSkillsDirs)(
+      'init writes a %s install record with a fingerprint of every file it wrote',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-record-${vendor}`);
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', vendor, force: true });
+
+        const record = await fs.readJson(
+          path.join(skillsDir, 'metacoding-workflow/.metacoding-install.json')
+        );
+        const installed = (await new SkillManager().getInstalledFiles(vendor)).filter(
+          (file) => !file.endsWith('.metacoding-install.json')
+        );
+
+        expect(Object.keys(record.files).sort()).toEqual(
+          installed.map((file) => path.relative(skillsDir, file).split(path.sep).join('/')).sort()
+        );
+        for (const file of installed) {
+          const key = path.relative(skillsDir, file).split(path.sep).join('/');
+          const content = await fs.readFile(file, 'utf8');
+          expect(record.files[key]).toBe(
+            crypto.createHash('sha256').update(content).digest('hex')
+          );
+        }
+      }
+    );
+
+    test.each(vendorSkillsDirs)(
+      'INSTALL-2: replaces an untouched %s file that a release changed, without a question',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-release-untouched-${vendor}`);
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', vendor, force: true });
+
+        releaseChangedRules();
+        const promptSpy = failOnPrompt();
+        await new UpdateCommand().execute({});
+
+        expect(promptSpy).not.toHaveBeenCalled();
+        expect(await fs.readFile(path.join(skillsDir, rulesPath), 'utf8')).toBe(
+          'rules from a newer release\n'
+        );
+        expect(await userFilesIn(skillsDir)).toEqual([]);
+      }
+    );
+
+    test.each(vendorSkillsDirs)(
+      'INSTALL-3: still asks about a %s file the user edited',
+      async (vendor, skillsDir) => {
+        const workspace = await createTempWorkspace(`metacoding-release-edited-${vendor}`);
+        process.chdir(workspace);
+        await new InitCommand().execute({ template: 'general', vendor, force: true });
+        await fs.writeFile(path.join(skillsDir, rulesPath), 'my own rules\n', 'utf8');
+
+        releaseChangedRules();
+        const logSpy = jest.spyOn(console, 'log');
+        const promptSpy = jest
+          .spyOn(inquirer, 'prompt')
+          .mockResolvedValueOnce({ globalChoice: 'replace' } as never);
+        await new UpdateCommand().execute({});
+
+        expect(promptSpy).toHaveBeenCalledTimes(1);
+        const named = logSpy.mock.calls
+          .map(([message]) => String(message))
+          .filter((message) => message.startsWith('Conflict in: '));
+        expect(named).toEqual([`Conflict in: ${path.join(skillsDir, rulesPath)}`]);
+      }
+    );
+
+    test('the install record is rewritten by update, so the next release asks nothing either', async () => {
+      const workspace = await createTempWorkspace('metacoding-release-twice');
+      process.chdir(workspace);
+      await new InitCommand().execute({ template: 'general', force: true });
+
+      const promptSpy = failOnPrompt();
+      releaseChangedRules('rules from release B\n');
+      await new UpdateCommand().execute({});
+
+      releaseChangedRules('rules from release C\n');
+      await new UpdateCommand().execute({});
+
+      expect(promptSpy).not.toHaveBeenCalled();
+      expect(await fs.readFile(path.join('.codex/skills', rulesPath), 'utf8')).toBe(
+        'rules from release C\n'
+      );
+    });
+
+    test('a file the user chose to skip is asked about again on the next update', async () => {
+      const workspace = await createTempWorkspace('metacoding-release-skipped');
+      process.chdir(workspace);
+      await new InitCommand().execute({ template: 'general', force: true });
+      await fs.writeFile(path.join('.codex/skills', rulesPath), 'my own rules\n', 'utf8');
+
+      releaseChangedRules();
+      const promptSpy = jest
+        .spyOn(inquirer, 'prompt')
+        .mockResolvedValueOnce({ globalChoice: 'individual' } as never)
+        .mockResolvedValueOnce({ choice: 'skip' } as never);
+      await new UpdateCommand().execute({});
+      expect(promptSpy).toHaveBeenCalledTimes(2);
+
+      promptSpy.mockResolvedValueOnce({ globalChoice: 'replace' } as never);
+      await new UpdateCommand().execute({});
+
+      expect(promptSpy).toHaveBeenCalledTimes(3);
+    });
   });
 });
