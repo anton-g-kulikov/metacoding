@@ -1,7 +1,7 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "metacoding",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "description": "Workflow skills for coding agents: shape a task with the user, build it test-first, review it, and close it one ticket at a time.",
   "author": {
     "name": "Anton Kulikov"

@@ -1,9 +1,9 @@
-# `metacoding`: Workflow Skill for Coding Agents
+# `metacoding`: Workflow Skills for Coding Agents
 
 [![Version](https://img.shields.io/npm/v/metacoding.svg)](https://www.npmjs.com/package/metacoding)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-`metacoding` packages a cross-agent workflow skill that enforces disciplined delivery for modern coding agents. Instead of generating editor-specific instruction files, it installs vendor-specific skills for Codex, Claude Code, or Antigravity from one shared set of skills.
+`metacoding` packages workflow skills for coding agents: shape a task with the user, build it test-first, review it, and close it one ticket at a time. It installs them for Codex, Claude Code, or Antigravity from one shared set of skills.
 
 There are two ways to install the skills: as a plugin, which your agent installs from this repository, or with the `metacoding` CLI, which copies them into a project. Use one of the two in a project. With both, the agent lists each skill twice.
 
@@ -367,11 +367,28 @@ The workflow skill will:
 
 ## Migration Notes
 
+### From 2.x to 3.0.0
+
+Version 3.0.0 adds eight skills next to `metacoding-workflow` and changes how the workflow runs. The [changelog](CHANGELOG.md) lists every change. To upgrade a project installed with the CLI:
+
+1. Update the CLI: `npm install -g metacoding@3`.
+2. Run `metacoding update` in the project. It adds the new skills, moves a Claude Code install from a subagent to a skill (see below), and removes the files that 3.0.0 no longer ships. Everything it replaces or removes is backed up to `.backup/` first. A file you never touched is replaced without a question. When you have edited an installed file, it names the file and asks before replacing it.
+3. Commit the patterns `update` added to the metacoding section of `.gitignore`. It adds none to a `.gitignore` without that section, and a CI job that runs `metacoding update --dry-run --strict` then fails and names the patterns to add.
+4. Ask your agent to run the `metacoding-onboard` skill once, and commit the project map it writes.
+
+What changes in daily use:
+
+- An agent loads `metacoding-workflow` only when you ask for the metacoding workflow, or for a task to be run with its gates. It no longer starts on every coding request.
+- The workflow changes no file until you confirm the scope summary, and it waits for your go between tickets.
+- The workflow no longer creates `/_meta/project-task-list.md` or `/test/test-documentation.md`. A repo that already has either keeps it, and it is still updated. A task that needs a record gets a task spec.
+
+To switch to the plugin install instead, delete the installed `metacoding-*` folders from the project's skills folders, then install the plugin as described above. With both installed, the agent lists each skill twice.
+
 ### Claude Code: subagent to skill
 
 Versions up to 2.0.1 installed the Claude Code variant as a subagent (`.claude/agents/metacoding-workflow.md` plus `.claude/metacoding-workflow/`). A subagent reports back to the main conversation and cannot question you directly, so the scope interview could not run as intended. The variant is now a regular skill under `.claude/skills/metacoding-workflow/`, which runs in the main conversation.
 
-Run `metacoding update` in a project with the old layout to migrate it. The update backs up the old files to `.backup/`, installs the skill, and removes the subagent files.
+Run `metacoding update` in a project with the old layout to migrate it. The update backs up the old files to `.backup/`, installs the skill, and removes the subagent files, along with `.claude/agents/` when nothing else is left in it.
 
 ### Editor instruction files
 
