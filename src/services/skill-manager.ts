@@ -248,7 +248,7 @@ export class SkillManager {
     return files.map((file) => file.path);
   }
 
-  /** The install record of a vendor install; empty when it has none that can be read. */
+  /** The install record of a vendor install, read as a 2.x install's when it has none that can be read. */
   async loadInstallRecord(vendor: AgentVendor): Promise<InstallRecord> {
     return InstallRecord.load(
       path.join(this.getInstallDirectory(vendor), INSTALL_RECORD_FILE),

@@ -1,6 +1,7 @@
 import * as crypto from 'crypto';
 import * as fs from 'fs-extra';
 import * as path from 'path';
+import { V2_GENERATED_FILES, V2_SHIPPED_FILES } from './v2-install';
 
 /** File name of the install record, kept in the workflow skill's folder. */
 export const INSTALL_RECORD_FILE = '.metacoding-install.json';
@@ -22,31 +23,46 @@ export class InstallRecord {
   private constructor(
     private readonly recordPath: string,
     private readonly skillsDir: string,
-    private readonly files: ReadonlyMap<string, string>
+    private readonly files: ReadonlyMap<string, string>,
+    /** Files metacoding filled in, which it vouches for whatever they hold. */
+    private readonly generated: ReadonlySet<string> = new Set()
   ) {}
 
   /**
-   * The record at recordPath. A record that is missing or cannot be read
-   * loads empty, so it vouches for no file.
+   * The record at recordPath. An install with no readable record is treated
+   * as 2.x, which wrote none: a record that is missing, is not JSON, or does
+   * not map each path to a fingerprint loads as the files 2.x installed.
    */
   static async load(recordPath: string, skillsDir: string): Promise<InstallRecord> {
-    let entries: Array<[string, string]> = [];
     try {
-      const parsed = (await fs.readJson(recordPath)) as Partial<InstallRecordFile>;
-      if (parsed && typeof parsed.files === 'object' && parsed.files !== null) {
-        entries = Object.entries(parsed.files).filter(
-          (entry): entry is [string, string] => typeof entry[1] === 'string'
-        );
+      const parsed = (await fs.readJson(recordPath)) as Partial<InstallRecordFile> | null;
+      const files = parsed?.files;
+      if (
+        typeof files === 'object' &&
+        files !== null &&
+        !Array.isArray(files) &&
+        Object.values(files).every((value) => typeof value === 'string')
+      ) {
+        return new InstallRecord(recordPath, skillsDir, new Map(Object.entries(files)));
       }
     } catch {
-      // Missing or not JSON: no file is vouched for.
+      // Missing or not JSON: read as a 2.x install below.
     }
-    return new InstallRecord(recordPath, skillsDir, new Map(entries));
+    return new InstallRecord(
+      recordPath,
+      skillsDir,
+      new Map(Object.entries(V2_SHIPPED_FILES)),
+      new Set(V2_GENERATED_FILES)
+    );
   }
 
-  /** Whether content is what metacoding last wrote at filePath. */
+  /**
+   * Whether metacoding vouches for content at filePath: it is what metacoding
+   * last wrote there, or the file is one metacoding filled in itself.
+   */
   wrote(filePath: string, content: string): boolean {
-    return this.files.get(this.key(filePath)) === fingerprint(content);
+    const key = this.key(filePath);
+    return this.generated.has(key) || this.files.get(key) === fingerprint(content);
   }
 
   /**

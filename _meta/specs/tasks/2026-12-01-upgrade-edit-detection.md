@@ -105,6 +105,7 @@ Scenario: INSTALL-7 removes .claude/agents when the migration empties it
 - A record that is missing or cannot be read means the install is treated as 2.x.
 - When the migration empties `.claude/agents/`, update removes it.
 - The prompt itself is unchanged.
+- Added on 2026-12-01, in the review of T-7: a record that is JSON but does not map each path to a fingerprint, such as `{"files": []}`, counts as one that cannot be read.
 
 ## Terms
 
@@ -121,7 +122,7 @@ Install record and local edit, as defined in [glossary.md](../../glossary.md).
 - [x] **T-6. Judge local edits against an install record**
   - Delivers: INSTALL-2, INSTALL-3
   - Blocked by: none
-- [ ] **T-7. Upgrade a 2.x install without false edits**
+- [x] **T-7. Upgrade a 2.x install without false edits**
   - Delivers: INSTALL-4, INSTALL-5, INSTALL-6
   - Blocked by: T-6
 - [ ] **T-8. Remove the emptied .claude/agents folder**

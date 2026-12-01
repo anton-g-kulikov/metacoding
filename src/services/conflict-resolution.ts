@@ -17,8 +17,8 @@ export class ConflictResolutionService {
 
   /**
    * Find the local edits: installed files that differ from the new template
-   * and from what the install record says metacoding last wrote there.
-   * Without a record, every file that differs from the template counts.
+   * and that the install record does not vouch for. When no record is passed,
+   * every file that differs from the template counts.
    */
   async detectConflicts(
     templateFiles: Array<{ path: string; content: string }>,
