@@ -1,10 +1,5 @@
-// Test setup file for Jest
+// Test setup file for Jest; the environment is set in test/env.ts.
 import inquirer from 'inquirer';
-
-process.env.NODE_ENV = 'test';
-
-// Disable ora spinner animations in tests to prevent hanging
-process.env.CI = 'true';
 
 // A real prompt waits on stdin, so a test that asks an unexpected question
 // hangs. Fail it instead; a test that expects a question stubs the answer.
