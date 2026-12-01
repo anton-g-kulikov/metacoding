@@ -835,13 +835,6 @@ describe('UpdateCommand', () => {
 
   const rulesPath = 'metacoding-workflow/references/workflow-rules.md';
 
-  // A question would wait for input; fail the test instead of hanging.
-  function failOnPrompt(): jest.SpyInstance {
-    return jest
-      .spyOn(inquirer, 'prompt')
-      .mockRejectedValue(new Error('update asked a question') as never);
-  }
-
   async function userFilesIn(directory: string): Promise<string[]> {
     const found: string[] = [];
     for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
@@ -916,7 +909,7 @@ describe('UpdateCommand', () => {
         await new InitCommand().execute({ template: 'general', vendor, force: true });
 
         releaseChangedRules();
-        const promptSpy = failOnPrompt();
+        const promptSpy = jest.spyOn(inquirer, 'prompt');
         await new UpdateCommand().execute({});
 
         expect(promptSpy).not.toHaveBeenCalled();
@@ -952,7 +945,7 @@ describe('UpdateCommand', () => {
       process.chdir(workspace);
       await new InitCommand().execute({ template: 'general', force: true });
 
-      const promptSpy = failOnPrompt();
+      const promptSpy = jest.spyOn(inquirer, 'prompt');
       releaseChangedRules('rules from release B\n');
       await new UpdateCommand().execute({});
 
@@ -1012,7 +1005,7 @@ describe('UpdateCommand', () => {
         process.chdir(workspace);
         await placeV2Install(vendor);
 
-        const promptSpy = failOnPrompt();
+        const promptSpy = jest.spyOn(inquirer, 'prompt');
         await new UpdateCommand().execute({});
 
         expect(promptSpy).not.toHaveBeenCalled();
