@@ -12,6 +12,8 @@ The CLI installs every packaged skill into the skills folder of the chosen agent
 
 An install with no record, or one that cannot be read, is a 2.x install: 2.x wrote none. The package carries the fingerprints of the files 2.x installed, which 2.0.0 and 2.0.1 shipped alike, and `update` judges such an install against them. The `references/project-context.md` that 2.x filled in from the init answers is rebuilt from those answers without a question.
 
+A 2.0.x Claude Code install was a subagent, `.claude/agents/metacoding-workflow.md`, with a support bundle in `.claude/metacoding-workflow/`. `update` migrates it to the skill layout and removes both, and removes `.claude/agents/` too when nothing else is left in it. A `.DS_Store` does not count; a folder inside it does, since 2.0.x put none there.
+
 ## Stories
 
 ### CLI user
@@ -68,4 +70,16 @@ Scenario: INSTALL-6 treats an install with no readable record as a 2.x install
   When I run metacoding update
   Then a file that matches what 2.x shipped is replaced without a question
   And any other file that differs from the new version is reported as locally edited
+```
+
+#### No empty folder after the Claude Code migration
+
+As a CLI user, I want the migration to leave no empty folder behind, so that my project has no trace of the old subagent layout.
+
+```gherkin
+Scenario: INSTALL-7 removes .claude/agents when the migration empties it
+  Given a 2.x Claude Code install
+  When I run metacoding update
+  Then .claude/agents/ is gone if the migration emptied it
+  And it stays if it holds other files
 ```

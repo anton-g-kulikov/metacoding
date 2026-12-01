@@ -42,12 +42,14 @@ interface VendorInstallDefinition {
  */
 export class SkillManager {
   private readonly sourceSkillsDir = path.join(__dirname, '../../skills');
+  /** Folder of Claude Code's subagents, where 2.0.x put the workflow. */
+  private readonly legacyClaudeAgentsDir = path.join('.claude', 'agents');
   /**
    * Paths written by the 2.0.x Claude Code install, which shipped a subagent
    * plus a support bundle instead of a skill.
    */
   private readonly legacyClaudePaths = [
-    path.join('.claude', 'agents', 'metacoding-workflow.md'),
+    path.join(this.legacyClaudeAgentsDir, 'metacoding-workflow.md'),
     path.join('.claude', 'metacoding-workflow'),
   ];
   /**
@@ -133,8 +135,9 @@ export class SkillManager {
   }
 
   /**
-   * Remove the legacy Claude Code subagent and its support bundle.
-   * Returns the paths that were removed.
+   * Remove the legacy Claude Code subagent and its support bundle, and the
+   * agents folder when they leave nothing else in it. Returns the paths that
+   * were removed.
    */
   async removeLegacyClaudeInstall(): Promise<string[]> {
     const removed: string[] = [];
@@ -143,6 +146,18 @@ export class SkillManager {
       if (await fs.pathExists(legacyPath)) {
         await fs.remove(legacyPath);
         removed.push(legacyPath);
+      }
+    }
+
+    // The subagent was the only file 2.0.x put in .claude/agents, so a folder
+    // that holds anything else, an empty folder included, is the user's.
+    // removeEmptyDirectories would delete such empty folders, so it is not used.
+    const agentsDir = this.legacyClaudeAgentsDir;
+    if (await fs.pathExists(agentsDir)) {
+      const left = (await fs.readdir(agentsDir)).filter((name) => name !== '.DS_Store');
+      if (left.length === 0) {
+        await fs.remove(agentsDir);
+        removed.push(agentsDir);
       }
     }
 

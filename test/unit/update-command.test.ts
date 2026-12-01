@@ -1084,5 +1084,44 @@ describe('UpdateCommand', () => {
         );
       }
     );
+
+    test.each([
+      ['removes .claude/agents when the migration empties it', [], false],
+      ['removes .claude/agents when only .DS_Store is left in it', ['.DS_Store'], false],
+      ['keeps .claude/agents when it holds another agent', ['reviewer.md'], true],
+      ['keeps .claude/agents when it holds a folder of the user', ['drafts/'], true],
+    ] as const)('INSTALL-7: %s', async (_title, otherEntries, kept) => {
+      const workspace = await createTempWorkspace('metacoding-claude-agents');
+      process.chdir(workspace);
+      await placeV2Install('claude-code');
+      for (const entry of otherEntries) {
+        const entryPath = path.join('.claude/agents', entry);
+        if (entry.endsWith('/')) {
+          await fs.ensureDir(entryPath);
+        } else {
+          await fs.outputFile(entryPath, 'not metacoding', 'utf8');
+        }
+      }
+
+      const logSpy = jest.spyOn(console, 'log');
+      await new UpdateCommand().execute({});
+
+      expect(await fs.pathExists('.claude/agents/metacoding-workflow.md')).toBe(false);
+      expect(await fs.pathExists('.claude/agents')).toBe(kept);
+      // update logs "Migrated Claude Code ... (removed <path>, <path>)."
+      const migration =
+        logSpy.mock.calls
+          .map(([message]) => String(message))
+          .find((message) => message.includes('Migrated Claude Code')) ?? '';
+      const removedPaths = migration
+        .slice(migration.indexOf('(removed ') + '(removed '.length, -'.)'.length)
+        .split(', ');
+      expect(removedPaths.includes(path.join('.claude', 'agents'))).toBe(!kept);
+      for (const entry of otherEntries.filter((name) => kept && !name.endsWith('/'))) {
+        expect(await fs.readFile(path.join('.claude/agents', entry), 'utf8')).toBe(
+          'not metacoding'
+        );
+      }
+    });
   });
 });
