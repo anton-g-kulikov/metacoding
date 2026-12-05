@@ -4,12 +4,17 @@
 
 export type AgentVendor = 'codex' | 'claude-code' | 'antigravity';
 export type AgentVendorOption = AgentVendor | 'all';
+/**
+ * A name the --vendor option accepts: an agent, `all`, or `grok`, which names
+ * the same install as `antigravity`.
+ */
+export type AgentVendorName = AgentVendorOption | 'grok';
 
 export interface InitOptions {
   template: string;
   force?: boolean;
   skipGit?: boolean;
-  vendor?: AgentVendorOption;
+  vendor?: AgentVendorName;
 }
 
 export interface UpdateOptions {
@@ -18,7 +23,7 @@ export interface UpdateOptions {
   force?: boolean;
   dryRun?: boolean;
   strict?: boolean;
-  vendor?: AgentVendorOption;
+  vendor?: AgentVendorName;
 }
 
 export interface ProjectConfig {

@@ -11,7 +11,7 @@ The canonical source of truth lives in [`skills/`](../skills), one folder per sk
 ### `metacoding init`
 
 1. Detect the current project name, type, and tech stack.
-2. Ask which agent vendor the user wants: Codex, Claude Code, Antigravity, or all supported workspace variants.
+2. Ask which agent vendor the user wants: Codex, Claude Code, Antigravity or Grok Build, or all supported workspace variants.
 3. Generate a project-specific `references/project-context.md` for the workflow skill.
 4. Install every packaged skill into the selected vendor's skills folder, or into all three when `all` is selected.
 5. Update `.gitignore` so installed skill artifacts and backups stay out of version control. An existing metacoding section only gains the patterns it lacks.
@@ -82,6 +82,8 @@ Codex:       .codex/skills/metacoding-*/
 Claude Code: .claude/skills/metacoding-*/
 Antigravity: .agents/skills/metacoding-*/
 ```
+
+Grok Build has no folder of its own: `--vendor grok` is a second name for the Antigravity install, because `.agents/skills/` is the one folder that both Grok Build surfaces, the desktop Agents Window and the `grok` terminal, read. The CLI's messages and `project-context.md` therefore say `antigravity` for it.
 
 Only the Codex install includes the `agents/openai.yaml` files.
 

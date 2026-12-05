@@ -13,7 +13,7 @@ metacoding init [options]
 Options:
 
 - `--template <type>`: `general`, `typescript`, `react`, `node`, `javascript`, or `python`
-- `--vendor <vendor>`: `codex`, `claude-code`, `antigravity`, or `all`
+- `--vendor <vendor>`: `codex`, `claude-code`, `antigravity`, `grok`, or `all`. `grok` names the same install as `antigravity`, in `.agents/skills/`
 - `--force`: reinstall without confirmation
 
 Behavior:

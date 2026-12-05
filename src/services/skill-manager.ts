@@ -1,6 +1,11 @@
 import * as fs from 'fs-extra';
 import * as path from 'path';
-import { AgentVendor, InstalledProjectContext, ProjectConfig } from '../types';
+import {
+  AgentVendor,
+  AgentVendorOption,
+  InstalledProjectContext,
+  ProjectConfig,
+} from '../types';
 import { INSTALL_RECORD_FILE, InstallRecord } from './install-record';
 
 /**
@@ -28,6 +33,22 @@ export const DEFAULT_PROJECT_DESCRIPTION = 'A project using the metacoding skill
 
 /** The generated file, relative to the workflow skill, that holds the init answers. */
 export const PROJECT_CONTEXT_FILE = 'references/project-context.md';
+
+/**
+ * The install a --vendor name means. `grok` names the `.agents/skills` install
+ * that Antigravity also uses, since both Grok Build surfaces read that folder.
+ */
+export function parseVendorName(name: string): AgentVendorOption {
+  if (name === 'grok') {
+    return 'antigravity';
+  }
+  if (name === 'codex' || name === 'claude-code' || name === 'antigravity' || name === 'all') {
+    return name;
+  }
+  throw new Error(
+    `Unsupported vendor "${name}". Use codex, claude-code, antigravity, grok, or all.`
+  );
+}
 
 interface VendorInstallDefinition {
   vendor: AgentVendor;

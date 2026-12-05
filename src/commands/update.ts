@@ -3,13 +3,14 @@ import ora from 'ora';
 import * as fs from 'fs-extra';
 import * as path from 'path';
 import YAML from 'yaml';
-import { AgentVendor, AgentVendorOption, UpdateOptions } from '../types';
+import { AgentVendor, AgentVendorName, UpdateOptions } from '../types';
 import { BackupService } from '../services/backup';
 import { ConflictResolutionService } from '../services/conflict-resolution';
 import { GitIgnoreManager } from '../services/gitignore-manager';
 import { ProjectDetector } from '../services/project-detector';
 import {
   DEFAULT_PROJECT_DESCRIPTION,
+  parseVendorName,
   PROJECT_CONTEXT_FILE,
   SkillManager,
 } from '../services/skill-manager';
@@ -295,13 +296,13 @@ export class UpdateCommand {
 
   private getTargetVendors(
     installedVendors: AgentVendor[],
-    selectedVendor?: AgentVendorOption
+    selectedVendor?: AgentVendorName
   ): AgentVendor[] {
     if (!selectedVendor) {
       return installedVendors;
     }
 
-    const normalizedVendor = this.normalizeVendor(selectedVendor);
+    const normalizedVendor = parseVendorName(selectedVendor);
 
     if (normalizedVendor === 'all') {
       return installedVendors;
@@ -335,20 +336,5 @@ export class UpdateCommand {
         skillFiles.map((file) => path.join(directory, file))
       ),
     ];
-  }
-
-  private normalizeVendor(vendor: string): AgentVendorOption {
-    if (
-      vendor === 'codex' ||
-      vendor === 'claude-code' ||
-      vendor === 'antigravity' ||
-      vendor === 'all'
-    ) {
-      return vendor;
-    }
-
-    throw new Error(
-      `Unsupported vendor "${vendor}". Use codex, claude-code, antigravity, or all.`
-    );
-  }
+   }
 }

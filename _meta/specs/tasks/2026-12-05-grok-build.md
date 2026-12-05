@@ -92,7 +92,7 @@ None new.
 
 ## Tickets
 
-- [ ] **T-9. `--vendor grok` for init and update**
+- [x] **T-9. `--vendor grok` for init and update**
   - Delivers: INSTALL-8, INSTALL-9, INSTALL-10, and the README's CLI part
   - Blocked by: none
 - [ ] **T-10. Grok Build plugin route in the README**

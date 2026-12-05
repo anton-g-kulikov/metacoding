@@ -12,6 +12,5 @@ export declare class InitCommand {
     private getVendorChoice;
     private displayNextStepsForVendor;
     private expandVendorChoice;
-    private normalizeVendor;
 }
 //# sourceMappingURL=init.d.ts.map

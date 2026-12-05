@@ -82,4 +82,22 @@ describe('CLI', () => {
 
     expect(helpSpy).toHaveBeenCalled();
   });
+
+  test.each(['init', 'update'])('the %s help names grok among the vendors', async (command) => {
+    let help = '';
+    jest.spyOn(process.stdout, 'write').mockImplementation(((chunk: string) => {
+      help += chunk;
+      return true;
+    }) as never);
+    exitSpy.mockImplementation((() => {
+      throw new Error('exit');
+    }) as never);
+
+    process.argv = ['node', 'metacoding', command, '--help'];
+    await expect(main()).rejects.toThrow('exit');
+
+    expect(help.replace(/\s+/g, ' ')).toContain(
+      '(codex, claude-code, antigravity, grok, all)'
+    );
+  });
 });

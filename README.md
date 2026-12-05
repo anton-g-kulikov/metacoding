@@ -65,9 +65,9 @@ Running `metacoding init` asks which coding agent you use:
 
 - `Codex`
 - `Claude Code`
-- `Antigravity`
+- `Antigravity or Grok Build`
 
-You can also pass `--vendor codex`, `--vendor claude-code`, or `--vendor antigravity`.
+You can also pass `--vendor codex`, `--vendor claude-code`, `--vendor antigravity`, or `--vendor grok`. `grok` and `antigravity` are two names for one install in `.agents/skills/`, the folder that both Grok Build surfaces, the desktop Agents Window and the `grok` terminal, read.
 For mixed-agent teams, you can use `--vendor all` to install all workspace-scoped variants.
 
 It installs these skills into that agent's skills folder:
@@ -76,6 +76,7 @@ It installs these skills into that agent's skills folder:
 Codex:       .codex/skills/
 Claude Code: .claude/skills/
 Antigravity: .agents/skills/
+Grok Build:  .agents/skills/
 ```
 
 | Skill | Role |
@@ -321,6 +322,7 @@ Common options:
 - `metacoding init --vendor codex`
 - `metacoding init --vendor claude-code`
 - `metacoding init --vendor antigravity`
+- `metacoding init --vendor grok`
 - `metacoding init --vendor all`
 - `metacoding init --template react`
 - `metacoding init --template typescript`
