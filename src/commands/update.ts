@@ -336,5 +336,5 @@ export class UpdateCommand {
         skillFiles.map((file) => path.join(directory, file))
       ),
     ];
-   }
+  }
 }

@@ -249,5 +249,5 @@ export class InitCommand {
     }
 
     return [vendor];
-   }
+  }
 }

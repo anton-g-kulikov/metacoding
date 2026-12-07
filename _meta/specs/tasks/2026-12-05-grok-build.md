@@ -1,6 +1,6 @@
 # Task spec: Grok Build
 
-- Status: in progress
+- Status: done
 
 ## Problem
 
@@ -95,7 +95,7 @@ None new.
 - [x] **T-9. `--vendor grok` for init and update**
   - Delivers: INSTALL-8, INSTALL-9, INSTALL-10, and the README's CLI part
   - Blocked by: none
-- [ ] **T-10. Grok Build plugin route in the README**
+- [x] **T-10. Grok Build plugin route in the README**
   - Success criteria: the README gives the terminal plugin commands with the enable step, sends Agents Window users to the CLI install, and says the routes are not yet tried on a real install; `CHANGELOG.md`, the system documentation and the backlog are updated.
   - Test intent: none automated, since it changes docs only. Checked by reading, with the existing manifest tests still passing.
   - Blocked by: none

@@ -3,7 +3,7 @@
 [![Version](https://img.shields.io/npm/v/metacoding.svg)](https://www.npmjs.com/package/metacoding)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-`metacoding` packages workflow skills for coding agents: shape a task with the user, build it test-first, review it, and close it one ticket at a time. It installs them for Codex, Claude Code, or Antigravity from one shared set of skills.
+`metacoding` packages workflow skills for coding agents: shape a task with the user, build it test-first, review it, and close it one ticket at a time. It installs them for Codex, Claude Code, Antigravity, or Grok Build from one shared set of skills.
 
 There are two ways to install the skills: as a plugin, which your agent installs from this repository, or with the `metacoding` CLI, which copies them into a project. Use one of the two in a project. With both, the agent lists each skill twice.
 
@@ -11,9 +11,9 @@ There are two ways to install the skills: as a plugin, which your agent installs
 
 A plugin install needs no CLI. The agent takes the skills from this repository. A new plugin version comes with each release of this package.
 
-In a plugin install each skill's name carries the plugin's name in front, such as `metacoding:metacoding-workflow`. In Claude Code you type `/metacoding:metacoding-workflow`.
+In a plugin install each skill's name carries the plugin's name in front, such as `metacoding:metacoding-workflow`. In Claude Code you type `/metacoding:metacoding-workflow`. Grok Build adds the prefix only when two skills share a name, so there you type `/metacoding-workflow`.
 
-The Claude Code plugin passes Claude Code's own validation. The Codex and Antigravity plugins follow each agent's documentation and have not yet been tried on a real install. If one does not work for you, please [open an issue](https://github.com/anton-g-kulikov/metacoding/issues) and use the CLI meanwhile.
+The Claude Code plugin passes Claude Code's own validation. The Codex and Antigravity plugins, and Grok Build's install of this plugin, follow each agent's documentation and have not yet been tried on a real install. If one does not work for you, please [open an issue](https://github.com/anton-g-kulikov/metacoding/issues) and use the CLI meanwhile.
 
 ### Claude Code
 
@@ -57,6 +57,19 @@ agy plugin install https://github.com/anton-g-kulikov/metacoding
 
 Antigravity's documentation names no command that updates a plugin installed this way.
 
+### Grok Build
+
+From a terminal:
+
+```bash
+grok plugin install anton-g-kulikov/metacoding --trust
+grok plugin enable metacoding
+```
+
+Then start a new session. Without `--trust` the install stops after a warning, and Grok Build keeps a plugin off until it is enabled. Its documentation does not say what name an installed plugin gets: if `grok plugin enable metacoding` finds none, `grok plugin list` shows it. `grok plugin update metacoding` updates the plugin.
+
+The desktop Agents Window installs plugins only from a marketplace, and metacoding is not listed in one yet. Use the CLI below with `--vendor grok` for it. That route has not yet been tried on a real install either.
+
 ## What It Installs
 
 A plugin install and a CLI install hold the same skills, listed in the table below. The rest of this section shows a CLI install.
@@ -67,7 +80,7 @@ Running `metacoding init` asks which coding agent you use:
 - `Claude Code`
 - `Antigravity or Grok Build`
 
-You can also pass `--vendor codex`, `--vendor claude-code`, `--vendor antigravity`, or `--vendor grok`. `grok` and `antigravity` are two names for one install in `.agents/skills/`, the folder that both Grok Build surfaces, the desktop Agents Window and the `grok` terminal, read.
+You can also pass `--vendor codex`, `--vendor claude-code`, `--vendor antigravity`, or `--vendor grok`. `grok` and `antigravity` are two names for one install in `.agents/skills/`, which both Grok Build surfaces, the desktop Agents Window and the `grok` terminal, read as their own folder.
 For mixed-agent teams, you can use `--vendor all` to install all workspace-scoped variants.
 
 It installs these skills into that agent's skills folder:
@@ -136,7 +149,7 @@ For Codex, a CLI install looks like:
     └── agents/openai.yaml
 ```
 
-Claude Code and Antigravity get the same folders without the Codex-only `agents/openai.yaml` files.
+Claude Code, Antigravity and Grok Build get the same folders without the Codex-only `agents/openai.yaml` files.
 
 The workflow skill runs these steps in order:
 
@@ -351,7 +364,7 @@ metacoding update --force
 
 ## Using the Skill
 
-After installation, ask your coding agent to run the `metacoding-onboard` skill once. Then point it at the installed vendor entrypoint or ask it to use the `metacoding-workflow` skill for the next task. In Claude Code you can also type `/metacoding-workflow`, or a companion skill such as `/metacoding-shape` or `/metacoding-review` when you want only that step. In a plugin install the names carry a prefix, as the plugin section above shows.
+After installation, ask your coding agent to run the `metacoding-onboard` skill once. Then point it at the installed vendor entrypoint or ask it to use the `metacoding-workflow` skill for the next task. In Claude Code you can also type `/metacoding-workflow`, or a companion skill such as `/metacoding-shape` or `/metacoding-review` when you want only that step. In a plugin install the names carry a prefix, except in Grok Build when no two names clash, as the plugin section above shows.
 
 The workflow skill will:
 
@@ -394,7 +407,7 @@ Run `metacoding update` in a project with the old layout to migrate it. The upda
 
 ### Editor instruction files
 
-This package no longer treats GitHub Copilot or Cursor instruction files as the primary product. The canonical content lives under `skills/`, one folder per skill, and the CLI now renders vendor-specific installs for Codex, Claude Code, or Antigravity from those shared skills.
+This package no longer treats GitHub Copilot or Cursor instruction files as the primary product. The canonical content lives under `skills/`, one folder per skill, and the CLI now renders vendor-specific installs for Codex, Claude Code, Antigravity, or Grok Build from those shared skills.
 
 ## Development
 

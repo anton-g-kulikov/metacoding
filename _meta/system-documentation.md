@@ -83,7 +83,7 @@ Claude Code: .claude/skills/metacoding-*/
 Antigravity: .agents/skills/metacoding-*/
 ```
 
-Grok Build has no folder of its own: `--vendor grok` is a second name for the Antigravity install, because `.agents/skills/` is the one folder that both Grok Build surfaces, the desktop Agents Window and the `grok` terminal, read. The CLI's messages and `project-context.md` therefore say `antigravity` for it.
+Grok Build has no folder of its own: `--vendor grok` is a second name for the Antigravity install, because both Grok Build surfaces, the desktop Agents Window and the `grok` terminal, read `.agents/skills/` as their own folder. The CLI's messages and `project-context.md` therefore say `antigravity` for it. Both surfaces also read `.claude/skills/`, through compatibility scans, so a Claude Code install reaches Grok Build too.
 
 Only the Codex install includes the `agents/openai.yaml` files.
 
@@ -110,9 +110,11 @@ plugin.json            # Codex plugin manifest; Codex reads a root manifest only
 └── plugin.json        # Antigravity plugin manifest; Antigravity installs from the GitHub address and needs no marketplace
 ```
 
+Grok Build's `grok` terminal installs the same plugin through the Claude Code files above, so a change to them reaches Grok Build too. Its desktop Agents Window has no plugin install from this repo.
+
 Every manifest carries the version of `package.json` and the same description, and a test fails when one differs. Claude Code updates a plugin install when that version changes, not on every commit.
 
-The Codex and Antigravity files follow those agents' documentation and have not been run on a real install.
+The Codex and Antigravity files, and Grok Build's use of the Claude Code files, follow those agents' documentation and have not been run on a real install.
 
 Check a change to the Claude Code files with:
 
@@ -124,7 +126,7 @@ claude --plugin-dir . plugin details metacoding
 
 The first checks the marketplace file, the second the plugin manifest, and the third lists the skills Claude Code finds.
 
-Antigravity has `agy plugin validate <dir>` for its manifest. Codex's documentation names no validate command; `codex plugin marketplace list` shows whether Codex can read the marketplace.
+Antigravity has `agy plugin validate <dir>` for its manifest. Grok Build has `grok plugin validate [<path>]`; its documentation does not say what it checks. Codex's documentation names no validate command; `codex plugin marketplace list` shows whether Codex can read the marketplace.
 
 ## Core Services
 

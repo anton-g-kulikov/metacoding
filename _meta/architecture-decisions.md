@@ -163,6 +163,8 @@
 
 **Why.** Grok Build has two surfaces. Its docs, read on 2026-12-05, show that the desktop Agents Window reads `.agents/skills/` but not `.grok/skills/`, and that the `grok` terminal reads both, so `.agents/skills/` is the one folder that reaches both. A second folder would also give a project that uses Antigravity and Grok Build two copies of every skill. Without a name of its own, a user who types `--vendor grok` gets an error instead of the right install. The cost is that the CLI's messages and `project-context.md` say "antigravity" for a Grok Build install, and that the two agents can no longer get different installs without undoing this.
 
+**Corrected 2026-12-07.** "The one folder that reaches both" was too strong: both surfaces also read `.claude/skills/`, through compatibility scans that the terminal lets a user turn off. `.agents/skills/` is the one both read as their own folder, which is why it was chosen. The choice stands.
+
 ## 2026-12-05: Grok Build's terminal installs the plugin through the Claude Code manifest
 
 **Amends.** "The repo root is the plugin for all three agents" (2026-11-28).
