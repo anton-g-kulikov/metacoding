@@ -83,6 +83,27 @@ describe('UpdateCommand', () => {
     );
   });
 
+  test('INSTALL-10: update --vendor grok syncs the .agents/skills install', async () => {
+    const workspace = await createTempWorkspace('metacoding-update-grok');
+    process.chdir(workspace);
+
+    const init = new InitCommand();
+    await init.execute({ template: 'general', vendor: 'all', force: true });
+
+    const skillFile = path.join(workspace, '.agents/skills/metacoding-workflow/SKILL.md');
+    const codexFile = path.join(workspace, '.codex/skills/metacoding-workflow/SKILL.md');
+    await fs.writeFile(skillFile, 'local edit', 'utf8');
+    await fs.writeFile(codexFile, 'codex edit', 'utf8');
+
+    const update = new UpdateCommand();
+    await expect(update.execute({ dryRun: true, vendor: 'grok' })).resolves.toBeUndefined();
+    await update.execute({ force: true, vendor: 'grok' });
+
+    expect(await fs.readFile(skillFile, 'utf8')).toContain('name: metacoding-workflow');
+    // Only the .agents/skills install is synced: the Codex install keeps its edit.
+    expect(await fs.readFile(codexFile, 'utf8')).toBe('codex edit');
+  });
+
   test('throws when update runs before install', async () => {
     const workspace = await createTempWorkspace('metacoding-update-missing');
     process.chdir(workspace);

@@ -75,6 +75,8 @@
 
 **Why.** All three plugin formats pick up a `skills/` folder at the plugin root, which this repo already has, so the skills keep one home and need no copy that can go stale. A separate repo or a generated folder would add a sync step for the same content. The skills are vendor-neutral, and each further agent costs one small manifest. The costs: an install copies the whole repo, about 1 MB, and not the skills alone; the version now lives in several files, which a test keeps equal; and once users install from this repo's address, moving the plugin breaks their updates.
 
+**Amended 2026-12-05.** By "Grok Build's terminal installs the plugin through the Claude Code manifest", below: a fourth agent installs from the repo root with no manifest of its own.
+
 ## 2026-11-28: project-context.md is optional for the workflow skill
 
 **Decision.** The workflow skill reads `references/project-context.md` when the file exists and looks the same facts up in the repo when it does not. The CLI keeps writing the file, and `update` keeps reading it back.
@@ -149,3 +151,30 @@
 - Keep the record in `.metacoding/`, next to the project map.
 
 **Why.** Compared with the new version alone, every file a release changed looked edited, so an untouched 2.x install reported 15 local edits on its first upgrade, and every later release would have done the same. A list of past releases' fingerprints would need a new step at every release, and it cannot cover `project-context.md`, whose content depends on the init answers; a record written at install covers both with no release step. Inside the `metacoding-workflow` folder, git treats the record as the repo treats the installed skills, where `.metacoding/` is committed with the project map. The cost is one more file in each install, and fingerprints for 2.x that stay in the package for as long as 2.x installs are upgraded.
+
+## 2026-12-05: `grok` is a second name for the `.agents/skills` install
+
+**Decision.** `metacoding init --vendor grok` and `metacoding update --vendor grok` mean the install the CLI already makes in `.agents/skills/` for Antigravity. A Grok Build install shares that folder, its install record and its `.gitignore` pattern. init's agent list shows the choice as "Antigravity or Grok Build".
+
+**Alternatives.**
+
+- A Grok Build install of its own in `.grok/skills/`.
+- No new name: the README tells Grok Build users to pass `--vendor antigravity`.
+
+**Why.** Grok Build has two surfaces. Its docs, read on 2026-12-05, show that the desktop Agents Window reads `.agents/skills/` but not `.grok/skills/`, and that the `grok` terminal reads both, so `.agents/skills/` is the one folder that reaches both. A second folder would also give a project that uses Antigravity and Grok Build two copies of every skill. Without a name of its own, a user who types `--vendor grok` gets an error instead of the right install. The cost is that the CLI's messages and `project-context.md` say "antigravity" for a Grok Build install, and that the two agents can no longer get different installs without undoing this.
+
+**Corrected 2026-12-07.** "The one folder that reaches both" was too strong: both surfaces also read `.claude/skills/`, through compatibility scans that the terminal lets a user turn off. `.agents/skills/` is the one both read as their own folder, which is why it was chosen. The choice stands.
+
+## 2026-12-05: Grok Build's terminal installs the plugin through the Claude Code manifest
+
+**Amends.** "The repo root is the plugin for all three agents" (2026-11-28).
+
+**Decision.** The `grok` terminal installs the plugin from the root of this repo with `grok plugin install`, reading the Claude Code manifest in `.claude-plugin/` and the one `skills/` folder. Grok Build gets no manifest of its own. Its desktop Agents Window gets no plugin route for now: the README sends its users to the CLI install.
+
+**Alternatives.**
+
+- A `.grok-plugin/` manifest and marketplace file, the names Grok's terminal docs give first.
+- `.cursor-plugin/plugin.json` and `.cursor-plugin/marketplace.json`, for the Agents Window's import from a GitHub repo.
+- A listing on the Grok Build Marketplace.
+
+**Why.** Grok's terminal docs accept the `.claude-plugin/` equivalents, need no manifest at all to find `skills/`, and install straight from a repo, so the files already here are enough, and a further manifest would be one more version to raise at each release. For the Agents Window, the docs give no form for a repo that is its own marketplace, the team marketplace needs a Teams or Enterprise plan, and a Marketplace listing goes through a review that cannot be tried here; the CLI install reaches the Agents Window without any of them. The cost is that Agents Window users have no plugin install until one of those is added, which the backlog keeps.

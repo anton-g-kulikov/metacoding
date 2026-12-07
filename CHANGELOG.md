@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Grok Build support in the CLI: `metacoding init --vendor grok` and `metacoding update --vendor grok` install and sync the skills in `.agents/skills/`, which both Grok Build surfaces read. It is the same install as `--vendor antigravity`, and `init`'s agent list now shows that choice as "Antigravity or Grok Build"
+- Grok Build plugin install in the README: the `grok` terminal installs the plugin from this repository with `grok plugin install anton-g-kulikov/metacoding --trust` and `grok plugin enable metacoding`, through the existing Claude Code manifest. The desktop Agents Window uses the CLI install. Neither route has been tried on a real Grok Build install yet
+
 ## [3.0.0] - 2026-12-01
 
 ### Added

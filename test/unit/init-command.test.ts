@@ -2,7 +2,12 @@ import * as fs from 'fs-extra';
 import * as path from 'path';
 import inquirer from 'inquirer';
 import { InitCommand } from '../../src/commands/init';
+import { METACODING_SKILLS } from '../../src/services/skill-manager';
 import { createTempWorkspace } from './test-utils';
+
+interface AgentListQuestion {
+  choices: Array<{ name: string; value: string }>;
+}
 
 describe('InitCommand', () => {
   const originalCwd = process.cwd();
@@ -218,5 +223,63 @@ describe('InitCommand', () => {
         String(call[0]).includes('Run "metacoding update"')
       )
     ).toBe(true);
+  });
+
+  test('INSTALL-8: init --vendor grok installs every skill in .agents/skills', async () => {
+    const workspace = await createTempWorkspace('metacoding-init-grok');
+    process.chdir(workspace);
+
+    const command = new InitCommand();
+    await command.execute({ template: 'general', vendor: 'grok', force: true });
+
+    for (const skill of METACODING_SKILLS) {
+      expect(
+        await fs.pathExists(path.join(workspace, '.agents/skills', skill, 'SKILL.md'))
+      ).toBe(true);
+    }
+    expect(await fs.pathExists(path.join(workspace, '.codex'))).toBe(false);
+    expect(await fs.pathExists(path.join(workspace, '.claude'))).toBe(false);
+  });
+
+  test("INSTALL-9: choosing Antigravity or Grok Build in init's agent list installs in .agents/skills", async () => {
+    const workspace = await createTempWorkspace('metacoding-init-grok-list');
+    process.chdir(workspace);
+
+    jest
+      .spyOn(inquirer, 'prompt')
+      .mockImplementationOnce((async (questions: AgentListQuestion[]) => {
+        const choice = questions[0]!.choices.find(
+          (option) => option.name === 'Antigravity or Grok Build'
+        );
+        if (!choice) {
+          throw new Error('no "Antigravity or Grok Build" choice in the agent list');
+        }
+        return { vendor: choice.value };
+      }) as never)
+      .mockResolvedValueOnce({
+        name: 'grok-app',
+        description: 'Grok app',
+        projectType: 'general',
+        techStack: [],
+      } as never);
+
+    const command = new InitCommand();
+    await command.execute({ template: 'general' });
+
+    for (const skill of METACODING_SKILLS) {
+      expect(
+        await fs.pathExists(path.join(workspace, '.agents/skills', skill, 'SKILL.md'))
+      ).toBe(true);
+    }
+  });
+
+  test('rejects an unknown vendor and names grok among the supported ones', async () => {
+    const workspace = await createTempWorkspace('metacoding-init-unknown-vendor');
+    process.chdir(workspace);
+
+    const command = new InitCommand();
+    await expect(
+      command.execute({ template: 'general', vendor: 'cursor' as never, force: true })
+    ).rejects.toThrow('Use codex, claude-code, antigravity, grok, or all.');
   });
 });

@@ -12,6 +12,5 @@ export declare class UpdateCommand {
     private validateSetup;
     private getTargetVendors;
     private getRequiredFilesForVendor;
-    private normalizeVendor;
 }
 //# sourceMappingURL=update.d.ts.map

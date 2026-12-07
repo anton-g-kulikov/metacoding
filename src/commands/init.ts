@@ -10,7 +10,11 @@ import {
 import { FileSystemService } from '../services/filesystem';
 import { GitIgnoreManager } from '../services/gitignore-manager';
 import { ProjectDetector } from '../services/project-detector';
-import { DEFAULT_PROJECT_DESCRIPTION, SkillManager } from '../services/skill-manager';
+import {
+  DEFAULT_PROJECT_DESCRIPTION,
+  parseVendorName,
+  SkillManager,
+} from '../services/skill-manager';
 
 /**
  * Handles skill installation for the current project.
@@ -196,7 +200,7 @@ export class InitCommand {
 
   private async getVendorChoice(options: InitOptions): Promise<AgentVendorOption> {
     if (options.vendor) {
-      return this.normalizeVendor(options.vendor);
+      return parseVendorName(options.vendor);
     }
 
     if (options.force && process.env.NODE_ENV === 'test') {
@@ -211,14 +215,14 @@ export class InitCommand {
         choices: [
           { name: 'Codex', value: 'codex' },
           { name: 'Claude Code', value: 'claude-code' },
-          { name: 'Antigravity', value: 'antigravity' },
+          { name: 'Antigravity or Grok Build', value: 'antigravity' },
           { name: 'All supported agents', value: 'all' },
         ],
         default: 'codex',
       },
     ]);
 
-    return this.normalizeVendor(vendor);
+    return parseVendorName(vendor);
   }
 
   private displayNextStepsForVendor(vendor: AgentVendorOption): void {
@@ -245,20 +249,5 @@ export class InitCommand {
     }
 
     return [vendor];
-  }
-
-  private normalizeVendor(vendor: string): AgentVendorOption {
-    if (
-      vendor === 'codex' ||
-      vendor === 'claude-code' ||
-      vendor === 'antigravity' ||
-      vendor === 'all'
-    ) {
-      return vendor;
-    }
-
-    throw new Error(
-      `Unsupported vendor "${vendor}". Use codex, claude-code, antigravity, or all.`
-    );
   }
 }

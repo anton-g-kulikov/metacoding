@@ -44,7 +44,7 @@ ${chalk.cyan('Learn more:')}
     )
     .option(
       '-v, --vendor <vendor>',
-      'target coding agent vendor (codex, claude-code, antigravity, all)'
+      'target coding agent vendor (codex, claude-code, antigravity, grok, all)'
     )
     .option('-f, --force', 'overwrite existing files without confirmation')
     .option('--skip-git', 'skip Git repository initialization check')
@@ -70,7 +70,7 @@ ${chalk.cyan('Learn more:')}
     .option('--template <type>', 'update to specific template type')
     .option(
       '-v, --vendor <vendor>',
-      'sync or validate a specific vendor install (codex, claude-code, antigravity, all)'
+      'sync or validate a specific vendor install (codex, claude-code, antigravity, grok, all)'
     )
     .option('--backup', 'create backup of existing files before updating')
     .option('--force', 'overwrite locally edited skill files')

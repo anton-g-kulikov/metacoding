@@ -6,7 +6,7 @@
 
 ## Solution
 
-The CLI installs every packaged skill into the skills folder of the chosen agent, one folder per skill. Each folder holds the skill file, and for Codex an interface file as well. `update` brings an existing install to the packaged set and adds a skill the install lacks.
+The CLI installs every packaged skill into the skills folder of the chosen agent, one folder per skill. Each folder holds the skill file, and for Codex an interface file as well. `--vendor grok` names the Antigravity install in `.agents/skills/`, since both Grok Build surfaces read `.agents/skills/`, and init's agent list shows that choice as "Antigravity or Grok Build". `update` brings an existing install to the packaged set and adds a skill the install lacks.
 
 `init` and `update` also write an install record for each agent, `.metacoding-install.json` in its `metacoding-workflow` folder, with a fingerprint of every file they wrote there. A file left as it was in a run keeps its earlier fingerprint. `update` counts an installed file as a local edit only when it matches neither the new packaged version nor its fingerprint in the record, and asks how to handle local edits alone. A file that is untouched but changed in the release is replaced without a question, after the backup that precedes every sync.
 
@@ -83,4 +83,25 @@ Scenario: INSTALL-7 removes .claude/agents when the migration empties it
   When I run metacoding update
   Then .claude/agents/ is gone if the migration emptied it
   And it stays if it holds other files
+```
+
+#### Install for Grok Build
+
+As a CLI user who works in Grok Build, I want to name Grok when I install or update, so that the skills land where both Grok Build surfaces read them.
+
+```gherkin
+Scenario: INSTALL-8 init installs for Grok Build
+  Given a project
+  When I run metacoding init --vendor grok
+  Then every skill is installed in .agents/skills/
+
+Scenario: INSTALL-9 init's agent list offers Grok Build
+  Given a project
+  When I run metacoding init and choose "Antigravity or Grok Build"
+  Then every skill is installed in .agents/skills/
+
+Scenario: INSTALL-10 update syncs a Grok Build install
+  Given skills installed in .agents/skills/
+  When I run metacoding update --vendor grok
+  Then that install is synced, as update --vendor antigravity syncs it
 ```
