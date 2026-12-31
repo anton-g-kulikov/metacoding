@@ -13,7 +13,7 @@ A plugin install needs no CLI. The agent takes the skills from this repository. 
 
 In a plugin install each skill's name carries the plugin's name in front, such as `metacoding:metacoding-workflow`. In Claude Code you type `/metacoding:metacoding-workflow`. Grok Build adds the prefix only when two skills share a name, so there you type `/metacoding-workflow`.
 
-The Claude Code plugin passes Claude Code's own validation. The Codex and Antigravity plugins, and Grok Build's install of this plugin, follow each agent's documentation and have not yet been tried on a real install. If one does not work for you, please [open an issue](https://github.com/anton-g-kulikov/metacoding/issues) and use the CLI meanwhile.
+The Claude Code plugin passes Claude Code's own validation. The Codex plugin has been tried on a real Codex install and works. The Antigravity plugin, and Grok Build's install of this plugin, follow each agent's documentation and have not yet been tried on a real install. If one does not work for you, please [open an issue](https://github.com/anton-g-kulikov/metacoding/issues) and use the CLI meanwhile.
 
 ### Claude Code
 
